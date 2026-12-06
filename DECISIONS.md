@@ -18,7 +18,7 @@ Alt: services as separate Next.js apps (heavier), or a plain monolith (weaker ar
 **D-003 — Contracts** · DECIDED
 zod schemas in `packages/shared`, used for validation on both sides. Why: one source of truth.
 
-**D-004 — Database** · DECIDED
+**D-004 — Database** · SUPERSEDED by D-021
 Supabase Postgres, free tier, + Drizzle ORM + pgvector. Why: free, hosted, vector support.
 Alt: Neon (also fine) or SQLite/Turso.
 
@@ -78,3 +78,11 @@ Why: no tailwind.config and no interactive CLI in an unattended run.
 **D-020 — Tooling** · DECIDED
 Single root flat ESLint config (typescript-eslint) shared from `packages/config`; vitest per package; pnpm 12 `allowBuilds` permits esbuild's install script.
 Why: one lint command, minimal config.
+
+**D-021 — Database host: Neon instead of Supabase** · DECIDED
+Neon Postgres + Drizzle + pgvector via the `postgres` driver (kept per Neon's "preserve the existing driver" guidance). App uses the pooled `DATABASE_URL` with `prepare: false`; migrations use `DATABASE_URL_UNPOOLED`. Supersedes D-004's host only.
+Why: you chose it; the Supabase direct host is IPv6-only and unreachable from this machine. Provisioned with `neon init`/`neon deploy` (`neon.ts`).
+
+**D-022 — Neon Auth provisioned, wired as a proxy only** · DECIDED
+`auth: true` in `neon.ts`; `/api/auth/[...path]` proxies Managed Better Auth via `@neon/auth` (works on Next 15 despite its `>=16` peer). No login UI or middleware, so D-007 (no auth) still holds for the demo.
+Why: you asked for the service; protecting routes would break the single-user flow. Alt: Next 16 upgrade, login UI (revisit if you want real login).

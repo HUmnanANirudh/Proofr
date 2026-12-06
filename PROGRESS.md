@@ -2,11 +2,11 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0 done · **Next:** S1 · **Live URL:** — · **Repo:** —
+**Now:** S1 done · **Next:** S2 · **Live URL:** — · **Repo:** —
 
 ## Stages
 - [x] S0 Monorepo scaffold
-- [ ] S1 Data layer
+- [x] S1 Data layer
 - [ ] S2 Startup database
 - [ ] S3 Email finder + report
 - [ ] S4 profile-svc + onboarding
@@ -19,7 +19,7 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 
 ## Manual tasks (only you can do these)
 - [ ] Try Mapped (sign up if allowed from India) and take screenshots for the doc
-- [ ] Create a Supabase project and put `DATABASE_URL` in `.env`
+- [x] Create a Neon project and put `DATABASE_URL` in `.env`
 - [ ] Get a free Groq key (or install Ollama) and put it in `.env`
 - [ ] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014
 - [ ] Curate companies.csv / founders.csv / ground_truth.csv
@@ -30,3 +30,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 <!-- Format: ### S<N> — <date time> · built: … · skipped: … · risks: … · next: … -->
 
 ### S0 — 2026-12-06 · built: Turborepo/pnpm monorepo; Next.js 15 shell (sidebar, SAFE MODE banner, 4 placeholder pages); 4 Hono services with `/health`; `packages/shared` (zod health + service registry), `packages/config`; `/api/[svc]/[...path]` route for inprocess + remote; `.env.example`, `.gitignore`, CI (lint, typecheck, test) · skipped: `packages/db`, `packages/llm` and `tools/*` contents (later stages) · risks: shadcn is hand-set-up (Button only); remote mode verified only via `pnpm dev`, which runs all services · next: S1 data layer (needs `DATABASE_URL` from you)
+
+### S1 — 2026-12-06 · built: `packages/db` (Drizzle schema for 6 tables, pgvector(384), migration `0000`, `createDb`, idempotent fake seed of 5 companies/8 people); Neon provisioned via `neon init`/`deploy` (`neon.ts`); `/api/auth` proxy for Neon Auth; root `.env` loaded by `next.config.ts` · skipped: no DB tests in CI (verified live: migrate, seed, pooled join query, vector ext); no login UI/middleware · risks: `@neon/auth` wants Next ≥16 (works on 15 in build + live sign-up/in/out); one smoke user left in Neon Auth; Supabase password was in old `.env`, rotate/delete that project · next: S2 startup database
