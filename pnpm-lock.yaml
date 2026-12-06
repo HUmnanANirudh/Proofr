@@ -330,15 +330,27 @@ importers:
 
   services/compose-svc:
     dependencies:
+      '@coldmail/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@coldmail/llm':
+        specifier: workspace:*
+        version: link:../../packages/llm
       '@coldmail/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@hono/node-server':
         specifier: ^1.13.0
         version: 1.19.19(hono@4.13.23)
+      drizzle-orm:
+        specifier: ^0.36.4
+        version: 0.36.4(@types/react@19.3.3)(kysely@0.29.9)(postgres@3.4.10)(react@19.3.1)
       hono:
         specifier: ^4.6.0
         version: 4.13.23
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
     devDependencies:
       '@coldmail/config':
         specifier: workspace:*
