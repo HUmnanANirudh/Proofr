@@ -101,3 +101,11 @@ Why: the 15-point signal doesn't justify a ~90 MB model, slow first run and pgve
 **D-026 — Oxlint + Oxfmt instead of ESLint** · DECIDED
 Linting is `oxlint` (`.oxlintrc.json`, migrated from the ESLint flat config with `@oxlint/migrate`, same rule set) and formatting is `oxfmt` (`.oxfmtrc.json`; markdown, lockfile, `data/` and generated migrations are ignored). `pnpm lint` and `pnpm format:check` run in CI. Supersedes the ESLint part of D-020.
 Why: you asked for it; it is much faster and has one fewer config package.
+
+**D-027 — Database region: Singapore** · DECIDED
+New Neon project `Proofr-sg` (`aws-ap-southeast-1`), linked via `neon init` (branch `main`); supersedes the us-east-2 project from D-021. A project's region cannot be changed, so data was re-imported from the committed CSVs (profile, drafts and tracker test data were not copied). Round trip fell from ~250 ms to ~95 ms.
+Why: you asked for speed from India. When deploying (S8), put the Vercel functions in Singapore (`sin1`) too, or the gain is lost. The old project (`winter-resonance-77379127`) is still there; delete it when you are happy.
+
+**D-028 — Non-YC startups from Wikipedia** · DECIDED
+~35 well-known Indian non-YC startups are listed by name in `non-yc-seed.ts`; description, bio and background come only from each Wikipedia summary, which is also the `source_url`. A founder is dropped unless their summary mentions the company. Imported with `source='curated'`; `is_hiring` is false because it is unknown.
+Why: sourced and checkable, no scraping of LinkedIn. These are mostly late-stage companies, not 10-500 person teams (D-016).

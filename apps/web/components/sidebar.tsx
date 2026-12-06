@@ -14,14 +14,14 @@ export const NAV = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <nav className="flex w-52 shrink-0 flex-col gap-1 border-r border-border p-4">
-      <span className="mb-4 text-lg font-semibold">Coldmail</span>
+    <nav className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border p-3 md:w-52 md:flex-col md:items-stretch md:border-b-0 md:border-r md:p-4">
+      <span className="mr-3 text-lg font-semibold md:mb-4 md:mr-0">Coldmail</span>
       {NAV.map((n) => (
         <Link
           key={n.href}
           href={n.href}
           className={cn(
-            "rounded-md px-3 py-2 text-sm hover:bg-black/5",
+            "whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-black/5",
             pathname.startsWith(n.href) && "bg-black/5 font-medium",
           )}
         >

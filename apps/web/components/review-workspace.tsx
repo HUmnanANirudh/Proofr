@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DraftSchema,
   SendResultSchema,
@@ -35,6 +35,25 @@ export function ReviewWorkspace({
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const person = people.find((p) => p.id === activeId);
   const d = person ? drafts[person.id] : undefined;
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const keys = useRef({ move: (_by: number) => {}, send: () => {} }); // latest handlers, read by the stable listener below
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))
+        return;
+      if (e.key === "j") keys.current.move(1);
+      else if (e.key === "k") keys.current.move(-1);
+      else if (e.key === "e") {
+        e.preventDefault();
+        bodyRef.current?.focus();
+      } else if (e.key === "s") keys.current.send();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!person || !d) return null;
 
   const edit = (patch: Partial<Draft>) => setDrafts({ ...drafts, [person.id]: { ...d, ...patch } });
@@ -87,6 +106,20 @@ export function ReviewWorkspace({
       );
       return `Sent to ${r.deliveredTo}${r.safeMode ? " (safe mode)" : ""}${r.previewUrl ? ` · preview: ${r.previewUrl}` : ""}`;
     });
+
+  keys.current = {
+    move: (by) => {
+      const i = people.findIndex((p) => p.id === activeId);
+      const next = people[Math.min(people.length - 1, Math.max(0, i + by))];
+      if (next) {
+        setActiveId(next.id);
+        setMsg(null);
+      }
+    },
+    send: () => {
+      if (busy === "") void send();
+    },
+  };
 
   const n = wordCount(d.body);
   return (

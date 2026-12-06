@@ -8,6 +8,8 @@
     "import:yc": "tsx --env-file=../../.env src/import-yc.ts",
     "ingest:yc-founders": "tsx src/ingest-yc-founders.ts",
     "import:yc-founders": "tsx --env-file=../../.env src/import-yc-founders.ts",
+    "ingest:non-yc": "tsx src/ingest-non-yc.ts",
+    "import:curated": "tsx --env-file=../../.env src/import-curated.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },

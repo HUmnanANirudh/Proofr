@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@coldmail/shared";
 
 const LABEL: Record<Status, string> = {
@@ -15,6 +16,7 @@ const LABEL: Record<Status, string> = {
 export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
   const [cards, setCards] = useState(initial);
   const [error, setError] = useState("");
+  const [over, setOver] = useState<Status | null>(null);
   const today = new Date().toISOString().slice(0, 10);
 
   const patch = async (
@@ -53,7 +55,22 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
             <section
               key={key}
               aria-label={LABEL[key]}
-              className="min-h-40 space-y-3 rounded-lg bg-black/5 p-3"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setOver(key);
+              }}
+              onDragLeave={() => setOver((o) => (o === key ? null : o))}
+              onDrop={(e) => {
+                e.preventDefault();
+                setOver(null);
+                const id = Number(e.dataTransfer.getData("text/plain"));
+                const card = cards.find((c) => c.personId === id);
+                if (card && card.status !== key) void patch(id, { status: key });
+              }}
+              className={cn(
+                "min-h-40 space-y-3 rounded-lg bg-black/5 p-3 transition-colors",
+                over === key && "bg-black/10 ring-2 ring-primary/40",
+              )}
             >
               <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {LABEL[key]} · {col.length}
@@ -64,7 +81,9 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                 return (
                   <article
                     key={c.personId}
-                    className="space-y-2 rounded-md border border-border bg-white p-3 text-sm"
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData("text/plain", String(c.personId))}
+                    className="cursor-grab space-y-2 rounded-md border border-border bg-white p-3 text-sm active:cursor-grabbing"
                   >
                     <p className="font-medium">
                       {c.name} <span className="font-normal text-muted">· {c.company}</span>
@@ -106,7 +125,7 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                   </article>
                 );
               })}
-              {col.length === 0 && <p className="text-xs text-muted">Empty</p>}
+              {col.length === 0 && <p className="text-xs text-muted">Drop a card here</p>}
             </section>
           );
         })}
