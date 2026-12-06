@@ -6,21 +6,11 @@ import { useEffect, useState } from "react";
 import { UserProfileSchema, type UserProfile } from "@coldmail/shared";
 import { ChipField } from "@/components/chip-field";
 import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
+import { Notice } from "@/components/ui/page";
+import { api, callApi, jsonInit } from "@/lib/api";
 
 const EMPTY: UserProfile = UserProfileSchema.parse({});
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/profile${path}`, init);
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
-  return body as T;
-}
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify(body),
-});
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -31,15 +21,16 @@ export function OnboardingForm() {
   const [note, setNote] = useState("");
 
   useEffect(() => {
-    api("/profile")
+    api("/profile/profile")
       .then((p) => setProfile(UserProfileSchema.parse(p)))
-      .catch(() => {}); // no saved profile yet: start empty
+      .catch(() => {}); // nothing saved yet: start empty
   }, []);
 
   const pick = (f: File | undefined) => {
     if (!f) return;
-    if (f.type !== "application/pdf") return setError("Please choose a PDF.");
-    if (f.size > 5 * 1024 * 1024) return setError("The PDF must be under 5 MB.");
+    if (f.type !== "application/pdf")
+      return setError("That doesn't look like a PDF. Export your CV as a PDF and try again.");
+    if (f.size > 5 * 1024 * 1024) return setError("That PDF is over 5 MB. Try a smaller export.");
     setError("");
     setFile(f);
   };
@@ -52,13 +43,13 @@ export function OnboardingForm() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const { text } = await api<{ text: string }>("/profile/parse", {
+      const { text } = await api<{ text: string }>("/profile/profile/parse", {
         method: "POST",
         body: form,
       });
-      const res = await fetch(
-        "/api/profile/profile/extract",
-        json("POST", {
+      const { data, headers } = await callApi(
+        "/profile/profile/extract",
+        jsonInit("POST", {
           text,
           answers: {
             hometown: profile.hometown,
@@ -68,16 +59,16 @@ export function OnboardingForm() {
           },
         }),
       );
-      if (!res.ok)
-        throw new Error(((await res.json()) as { error?: string }).error ?? `HTTP ${res.status}`);
       setNote(
-        res.headers.get("x-used-llm") === "true"
-          ? "Read with the AI model. Please check it."
-          : "Read with simple rules (no AI model). Please check and complete it.",
+        headers.get("x-used-llm") === "true"
+          ? "We read your CV with an AI model. Please check it over."
+          : "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.",
       );
-      setProfile(UserProfileSchema.parse(await res.json()));
+      setProfile(UserProfileSchema.parse(data));
     } catch (e) {
-      setError(`Couldn't read that CV: ${(e as Error).message}`);
+      setError(
+        `We couldn't read that CV (${(e as Error).message}). You can still add the details by hand.`,
+      );
     } finally {
       setBusy("");
     }
@@ -87,34 +78,34 @@ export function OnboardingForm() {
     setBusy("saving");
     setError("");
     try {
-      await api("/profile", json("PUT", profile));
+      await api("/profile/profile", jsonInit("PUT", profile));
       router.push("/people");
     } catch (e) {
-      setError(`Couldn't save: ${(e as Error).message}`);
+      setError(`We couldn't save that (${(e as Error).message}). Please try again.`);
       setBusy("");
     }
   };
 
   const set = (patch: Partial<UserProfile>) => setProfile({ ...profile, ...patch });
-  const schools = profile.education.map((e) => e.school);
-  const orgs = profile.companies.map((c) => c.name);
 
   return (
-    <div className="grid max-w-5xl gap-8 lg:grid-cols-2">
-      <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-2">
+      <section className="space-y-6">
         <label
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
             pick(e.dataTransfer.files[0]);
           }}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border bg-white p-8 text-center text-sm"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border bg-surface p-8 text-center transition-colors hover:border-primary/50 focus-within:border-primary"
         >
-          <FileUp className="size-6 text-muted" />
+          <FileUp className="size-6 text-primary" />
           <span className="font-medium">
             {file ? file.name : "Drop your CV here, or click to choose"}
           </span>
-          <span className="text-muted">PDF, up to 5 MB</span>
+          <span className="text-sm text-muted">
+            PDF, up to 5 MB. It stays on your machine and in your own database.
+          </span>
           <input
             type="file"
             accept="application/pdf"
@@ -123,50 +114,47 @@ export function OnboardingForm() {
           />
         </label>
         <Button variant="outline" disabled={!file || busy !== ""} onClick={read}>
-          {busy === "reading" && <Loader2 className="mr-2 size-4 animate-spin" />}Read my CV
+          {busy === "reading" && <Loader2 className="size-4 animate-spin" />}
+          {busy === "reading" ? "Reading…" : "Read my CV"}
         </Button>
 
-        <label className="block text-sm font-medium">
-          Hometown
-          <input
+        <Field label="Where are you from?" hint="Shared hometowns make for warm openers.">
+          <Input
             value={profile.hometown ?? ""}
             onChange={(e) => set({ hometown: e.target.value })}
-            className="mt-1 block h-9 w-full rounded-md border border-border bg-white px-3 text-sm font-normal"
           />
-        </label>
+        </Field>
         <ChipField
-          label="Interests"
+          label="What are you into?"
           values={profile.interests}
           onChange={(interests) => set({ interests })}
         />
         <ChipField
-          label="Roles you want"
+          label="What kind of role do you want?"
           values={profile.targetRoles}
           onChange={(targetRoles) => set({ targetRoles })}
         />
         <ChipField
-          label="Preferred sectors"
+          label="Which sectors excite you?"
           values={profile.sectors}
           onChange={(sectors) => set({ sectors })}
         />
-      </div>
+      </section>
 
-      <aside className="space-y-4 rounded-lg border border-border bg-white p-6">
-        <h2 className="font-semibold">What we read</h2>
-        <p className="text-sm text-muted">
-          {note || "Upload a CV, or add facts by hand. Everything here stays editable."}
-        </p>
-        <label className="block text-sm font-medium">
-          Name
-          <input
-            value={profile.name}
-            onChange={(e) => set({ name: e.target.value })}
-            className="mt-1 block h-9 w-full rounded-md border border-border bg-white px-3 text-sm font-normal"
-          />
-        </label>
+      <aside className="space-y-5 rounded-xl border border-border bg-surface p-6 lg:self-start">
+        <div>
+          <h2 className="text-lg font-semibold">What we picked up</h2>
+          <p className="mt-1 text-sm text-muted">
+            {note ||
+              "Upload a CV and we'll fill this in, or type it yourself. Everything stays editable."}
+          </p>
+        </div>
+        <Field label="Your name">
+          <Input value={profile.name} onChange={(e) => set({ name: e.target.value })} />
+        </Field>
         <ChipField
-          label="Education"
-          values={schools}
+          label="Where you studied"
+          values={profile.education.map((e) => e.school)}
           onChange={(v) =>
             set({
               education: v.map(
@@ -176,8 +164,8 @@ export function OnboardingForm() {
           }
         />
         <ChipField
-          label="Companies"
-          values={orgs}
+          label="Where you've worked"
+          values={profile.companies.map((c) => c.name)}
           onChange={(v) =>
             set({
               companies: v.map(
@@ -186,15 +174,15 @@ export function OnboardingForm() {
             })
           }
         />
-        <ChipField label="Skills" values={profile.skills} onChange={(skills) => set({ skills })} />
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
+        <ChipField
+          label="Your skills"
+          values={profile.skills}
+          onChange={(skills) => set({ skills })}
+        />
+        {error && <Notice ok={false}>{error}</Notice>}
         <Button className="w-full" disabled={busy !== ""} onClick={save}>
-          {busy === "saving" && <Loader2 className="mr-2 size-4 animate-spin" />}Save and find
-          people
+          {busy === "saving" && <Loader2 className="size-4 animate-spin" />}
+          Save and see who to write to
         </Button>
       </aside>
     </div>

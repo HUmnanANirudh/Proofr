@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
 import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@coldmail/shared";
+import { Chip, Notice } from "@/components/ui/page";
+import { Input, Select } from "@/components/ui/field";
+import { api, jsonInit } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 const LABEL: Record<Status, string> = {
   drafted: "Drafted",
@@ -25,16 +28,12 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
   ) => {
     setError("");
     try {
-      const res = await fetch(`/api/outreach/outreach/${personId}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const saved = BoardCardSchema.parse(await res.json());
+      const saved = BoardCardSchema.parse(
+        await api(`/outreach/outreach/${personId}`, jsonInit("PATCH", body)),
+      );
       setCards((cs) => cs.map((c) => (c.personId === personId ? saved : c)));
     } catch (e) {
-      setError(`Couldn't save that change: ${(e as Error).message}`);
+      setError(`We couldn't save that change (${(e as Error).message}). Please try again.`);
     }
   };
   // Notes save on blur, so typing doesn't write an event per keystroke.
@@ -44,11 +43,11 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
   return (
     <>
       {error && (
-        <p role="alert" className="mb-3 text-sm text-red-600">
-          {error}
-        </p>
+        <div className="mb-4">
+          <Notice ok={false}>{error}</Notice>
+        </div>
       )}
-      <div className="grid gap-4 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
         {STATUSES.map((key) => {
           const col = cards.filter((c) => c.status === key);
           return (
@@ -68,12 +67,12 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                 if (card && card.status !== key) void patch(id, { status: key });
               }}
               className={cn(
-                "min-h-40 space-y-3 rounded-lg bg-black/5 p-3 transition-colors",
-                over === key && "bg-black/10 ring-2 ring-primary/40",
+                "min-h-40 space-y-3 rounded-xl bg-foreground/[0.04] p-3 transition-colors duration-150",
+                over === key && "bg-primary-soft ring-2 ring-primary/40",
               )}
             >
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-                {LABEL[key]} · {col.length}
+              <h2 className="flex items-center justify-between px-1 text-sm font-semibold">
+                {LABEL[key]} <span className="tabular font-normal text-muted">{col.length}</span>
               </h2>
               {col.map((c) => {
                 const due = c.followUpAt?.slice(0, 10) ?? "";
@@ -83,49 +82,44 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                     key={c.personId}
                     draggable
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", String(c.personId))}
-                    className="cursor-grab space-y-2 rounded-md border border-border bg-white p-3 text-sm active:cursor-grabbing"
+                    className="cursor-grab space-y-2 rounded-lg border border-border bg-surface p-3 text-sm active:cursor-grabbing"
                   >
-                    <p className="font-medium">
-                      {c.name} <span className="font-normal text-muted">· {c.company}</span>
-                    </p>
-                    <select
-                      aria-label="Status"
+                    <p className="font-medium">{c.name}</p>
+                    <p className="-mt-1.5 text-xs text-muted">{c.company}</p>
+                    <Select
+                      aria-label={`Status for ${c.name}`}
+                      className="h-8 w-full text-xs"
                       value={c.status}
                       onChange={(e) => patch(c.personId, { status: e.target.value as Status })}
-                      className="h-8 w-full rounded border border-border px-1 text-xs"
                     >
                       {STATUSES.map((k) => (
                         <option key={k} value={k}>
                           {LABEL[k]}
                         </option>
                       ))}
-                    </select>
-                    <input
-                      aria-label="Note"
-                      placeholder="Note"
+                    </Select>
+                    <Input
+                      aria-label={`Note for ${c.name}`}
+                      placeholder="Add a note"
+                      className="h-8 text-xs"
                       value={c.note ?? ""}
                       onChange={(e) => typeNote(c.personId, e.target.value)}
                       onBlur={(e) => patch(c.personId, { note: e.target.value })}
-                      className="h-8 w-full rounded border border-border px-2 text-xs"
                     />
                     <div className="flex items-center gap-2">
-                      <input
-                        aria-label="Follow-up date"
+                      <Input
+                        aria-label={`Follow up with ${c.name} on`}
                         type="date"
+                        className="h-8 flex-1 text-xs"
                         value={due}
                         onChange={(e) => patch(c.personId, { followUpAt: e.target.value || null })}
-                        className="h-8 flex-1 rounded border border-border px-1 text-xs"
                       />
-                      {overdue && (
-                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">
-                          Overdue
-                        </span>
-                      )}
+                      {overdue && <Chip className="bg-danger-soft text-danger">Overdue</Chip>}
                     </div>
                   </article>
                 );
               })}
-              {col.length === 0 && <p className="text-xs text-muted">Drop a card here</p>}
+              {col.length === 0 && <p className="px-1 text-xs text-muted">Drag a card here</p>}
             </section>
           );
         })}

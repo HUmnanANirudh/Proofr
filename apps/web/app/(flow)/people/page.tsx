@@ -1,24 +1,22 @@
 import { PeopleTable } from "@/components/people-table";
+import { EmptyState, PageHeader } from "@/components/ui/page";
 import { getRanked } from "@/lib/clients";
 
 export default async function PeoplePage() {
   const people = await getRanked();
   return (
-    <section className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">People</h1>
-        <p className="mt-1 text-sm text-muted">
-          Ranked by how much of your background you share. Save your background first for better
-          matches.
-        </p>
-      </div>
+    <>
+      <PageHeader title="People worth writing to">
+        Ranked by what you share with them: school, past employers, city and sector. Open a name to
+        see the full picture.
+      </PageHeader>
       {people.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted">
-          No people in the database yet.
-        </p>
+        <EmptyState title="We don't have anyone to show yet">
+          Once founders are added to the database they'll appear here.
+        </EmptyState>
       ) : (
         <PeopleTable people={people} />
       )}
-    </section>
+    </>
   );
 }

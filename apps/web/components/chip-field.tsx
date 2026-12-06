@@ -2,17 +2,19 @@
 
 import { X } from "lucide-react";
 import { useState } from "react";
+import { Chip } from "@/components/ui/page";
+import { Field, Input } from "@/components/ui/field";
 
 export function ChipField({
   label,
   values,
   onChange,
-  placeholder,
+  hint = "Type, then press Enter to add",
 }: {
   label: string;
   values: string[];
   onChange: (v: string[]) => void;
-  placeholder?: string;
+  hint?: string;
 }) {
   const [draft, setDraft] = useState("");
   const add = () => {
@@ -22,9 +24,8 @@ export function ChipField({
   };
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium">
-        {label}
-        <input
+      <Field label={label} hint={hint}>
+        <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -34,27 +35,26 @@ export function ChipField({
             }
           }}
           onBlur={add}
-          placeholder={placeholder ?? "Type and press Enter"}
-          className="mt-1 block h-9 w-full rounded-md border border-border bg-white px-3 text-sm font-normal"
         />
-      </label>
-      <ul className="flex flex-wrap gap-2">
-        {values.map((v) => (
-          <li
-            key={v}
-            className="flex items-center gap-1 rounded-full bg-black/5 py-1 pl-3 pr-1 text-xs"
-          >
-            {v}
-            <button
-              aria-label={`Remove ${v}`}
-              onClick={() => onChange(values.filter((x) => x !== v))}
-              className="rounded-full p-1 hover:bg-black/10"
-            >
-              <X className="size-3" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      </Field>
+      {values.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {values.map((v) => (
+            <li key={v}>
+              <Chip className="inline-flex items-center gap-1 py-1 pl-3 pr-1.5">
+                {v}
+                <button
+                  aria-label={`Remove ${v}`}
+                  onClick={() => onChange(values.filter((x) => x !== v))}
+                  className="rounded-full p-0.5 hover:bg-foreground/10"
+                >
+                  <X className="size-3" />
+                </button>
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

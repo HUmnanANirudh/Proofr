@@ -1,4 +1,4 @@
-import { ShieldAlert } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 // SAFE_MODE defaults to on; only an explicit "false" turns the banner off.
 export function SafeModeBanner() {
@@ -6,10 +6,13 @@ export function SafeModeBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-900"
+      className="flex items-center justify-center gap-2 bg-warn-soft px-4 py-2 text-center text-sm text-warn"
     >
-      <ShieldAlert className="size-4" />
-      SAFE MODE: every email is sent to your test address, never to a real founder.
+      <ShieldCheck className="size-4 shrink-0" />
+      <span>
+        <strong className="font-semibold">Safe mode is on.</strong> Every email goes to your own
+        test address, never to a founder.
+      </span>
     </div>
   );
 }

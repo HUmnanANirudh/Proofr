@@ -247,7 +247,7 @@ describe("cold-mailer end to end", () => {
     for (const path of ["/onboarding", "/people", "/review", "/tracker"]) {
       const res = await fetch(`${BASE}${path}`);
       expect(res.status).toBe(200);
-      expect(await res.text()).toContain("SAFE MODE");
+      expect(await res.text()).toContain("Safe mode");
     }
   });
 });

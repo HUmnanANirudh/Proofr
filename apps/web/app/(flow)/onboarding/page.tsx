@@ -1,15 +1,14 @@
 import { OnboardingForm } from "@/components/onboarding-form";
+import { PageHeader } from "@/components/ui/page";
 
 export default function OnboardingPage() {
   return (
-    <section className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Add your background</h1>
-        <p className="mt-1 text-sm text-muted">
-          We use this to find founders you actually have something in common with.
-        </p>
-      </div>
+    <>
+      <PageHeader title="Tell us a bit about you">
+        Your CV and a few answers help us find founders you genuinely have something in common with.
+        Nothing is sent to anyone yet.
+      </PageHeader>
       <OnboardingForm />
-    </section>
+    </>
   );
 }
