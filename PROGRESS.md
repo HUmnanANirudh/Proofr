@@ -2,17 +2,17 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S1 done · **Next:** S2 · **Live URL:** — · **Repo:** —
+**Now:** S0-S7 built · **Next:** S8 deploy (needs you), S9 polish, record the demo · **Live URL:** — · **Repo:** —
 
 ## Stages
 - [x] S0 Monorepo scaffold
 - [x] S1 Data layer
-- [ ] S2 Startup database
-- [ ] S3 Email finder + report
-- [ ] S4 profile-svc + onboarding
-- [ ] S5 match-svc + people + drawer
-- [ ] S6 compose-svc + review queue
-- [ ] S7 outreach-svc + tracker
+- [x] S2 Startup database
+- [x] S3 Email finder + report
+- [x] S4 profile-svc + onboarding
+- [x] S5 match-svc + people + drawer
+- [x] S6 compose-svc + review queue
+- [x] S7 outreach-svc + tracker
 - [ ] S8 Deploy
 - [ ] S9 UI polish
 - [ ] S10 Methodology, video, README
@@ -21,7 +21,7 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [ ] Try Mapped (sign up if allowed from India) and take screenshots for the doc
 - [x] Create a Neon project and put `DATABASE_URL` in `.env`
 - [ ] Get a free Groq key (or install Ollama) and put it in `.env`
-- [ ] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014
+- [x] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014 (blocked: SMTP verification cannot run from the dev machine)
 - [ ] Curate companies.csv / founders.csv / ground_truth.csv
 - [ ] Set `TEST_RECIPIENT` to your own email
 - [ ] Record the demo video
@@ -38,3 +38,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### S2 (partial) — 2026-12-06 · built: `tools/data-pipeline` `ingest:yc` (writes `data/yc_india_raw.csv`, 154 rows) and `import:yc` (idempotent upsert, `source='yc-oss'`); 7 unit tests · skipped: founders (yc-oss has none), curated CSVs, embeddings, the other ~100-company curation · risks: People page still lists only the 8 fake people; companies with no people don't appear in the UI yet · next: founders.csv curation + import-curated, embed.ts
 
 ### Cleanup — 2026-12-06 · deleted the fake seed rows from Neon (DB now: 154 yc-oss companies, 0 people, so People/Review/Tracker show empty states until founders are imported). `db:seed:fake` script kept for local testing; do not run it against the shared DB.
+
+### S2-S7 + e2e — 2026-12-06 · built: YC India companies (154) and founders (289) in Neon; bio-derived schools/employers; `packages/llm` (groq|ollama|template, 8 s timeout); profile-svc (PDF parse, extract with fallback, saved profile); scoring in `packages/shared` + `/match/rank`; compose-svc (LLM or template, 80-120 words, edit, regenerate, batch); outreach-svc (SAFE_MODE guard, Ethereal/Gmail, events, board); all five screens wired; email finder + report; Oxlint/Oxfmt (D-026); `docs/METHODOLOGY.md`; `apps/web/e2e/flow.e2e.ts` (12 tests, all passing against the built app) · skipped: S8 deploy (needs your Vercel account and env vars), S9 keyboard shortcuts and drag-and-drop (status menu used, cut line 1), demo video, non-YC startups and hand curation, ground-truth run · risks: 0 emails verified (port 25 blocked); only 76/289 founders have a known school and 43 an employer, so most scores come from sector/hiring/title; TEST_RECIPIENT unset so the real send path was only checked as a refusal (no Ethereal delivery tested); DB calls are 1-3 s (us-east-2) · next: set TEST_RECIPIENT and re-run the e2e, deploy, record the demo

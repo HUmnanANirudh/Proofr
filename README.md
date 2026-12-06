@@ -6,6 +6,24 @@ each one, sends a **test** to yourself, and tracks your outreach.
 
 **Deadline:** Mon 7 Dec 2026, 6:00 PM IST. Aim to submit by 5:00 PM.
 
+## Run it
+
+```bash
+pnpm install
+cp .env.example .env        # set DATABASE_URL (Neon), TEST_RECIPIENT; optionally GROQ_API_KEY
+pnpm --filter @coldmail/db db:migrate
+pnpm --filter @coldmail/data-pipeline ingest:yc && pnpm --filter @coldmail/data-pipeline import:yc
+pnpm --filter @coldmail/data-pipeline ingest:yc-founders && pnpm --filter @coldmail/data-pipeline import:yc-founders
+pnpm dev                    # web on :3000, services on :4001-4004
+```
+
+Checks: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`.
+End to end (needs a running, seeded app): `pnpm --filter @coldmail/web build && pnpm --filter @coldmail/web exec next start`, then `pnpm --filter @coldmail/web e2e`.
+Email finder (run where outbound port 25 is open): `pnpm --filter @coldmail/email-finder verify`.
+
+Flow: Background (CV + answers) -> People (ranked, with reasons) -> Draft emails -> Review (edit, regenerate, send test) -> Tracker.
+Methodology and measured numbers: `docs/METHODOLOGY.md`.
+
 ## Start here (every time you come back)
 
 1. Read `PROGRESS.md`: what's done and what's next.
