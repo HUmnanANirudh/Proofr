@@ -11,8 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@coldmail/db": "workspace:*",
     "@coldmail/shared": "workspace:*",
     "@hono/node-server": "^1.13.0",
+    "drizzle-orm": "^0.36.4",
     "hono": "^4.6.0"
   },
   "devDependencies": {

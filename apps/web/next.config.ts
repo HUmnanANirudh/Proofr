@@ -10,6 +10,7 @@ try {
 const config: NextConfig = {
   transpilePackages: [
     "@coldmail/shared",
+    "@coldmail/db",
     "@coldmail/profile-svc",
     "@coldmail/match-svc",
     "@coldmail/compose-svc",
