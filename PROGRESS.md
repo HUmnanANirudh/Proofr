@@ -1,0 +1,32 @@
+# Progress
+
+_The AI tool updates this file after every stage. Newest notes at the top of the log._
+
+**Now:** S0 done · **Next:** S1 · **Live URL:** — · **Repo:** —
+
+## Stages
+- [x] S0 Monorepo scaffold
+- [ ] S1 Data layer
+- [ ] S2 Startup database
+- [ ] S3 Email finder + report
+- [ ] S4 profile-svc + onboarding
+- [ ] S5 match-svc + people + drawer
+- [ ] S6 compose-svc + review queue
+- [ ] S7 outreach-svc + tracker
+- [ ] S8 Deploy
+- [ ] S9 UI polish
+- [ ] S10 Methodology, video, README
+
+## Manual tasks (only you can do these)
+- [ ] Try Mapped (sign up if allowed from India) and take screenshots for the doc
+- [ ] Create a Supabase project and put `DATABASE_URL` in `.env`
+- [ ] Get a free Groq key (or install Ollama) and put it in `.env`
+- [ ] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014
+- [ ] Curate companies.csv / founders.csv / ground_truth.csv
+- [ ] Set `TEST_RECIPIENT` to your own email
+- [ ] Record the demo video
+
+## Log
+<!-- Format: ### S<N> — <date time> · built: … · skipped: … · risks: … · next: … -->
+
+### S0 — 2026-12-06 · built: Turborepo/pnpm monorepo; Next.js 15 shell (sidebar, SAFE MODE banner, 4 placeholder pages); 4 Hono services with `/health`; `packages/shared` (zod health + service registry), `packages/config`; `/api/[svc]/[...path]` route for inprocess + remote; `.env.example`, `.gitignore`, CI (lint, typecheck, test) · skipped: `packages/db`, `packages/llm` and `tools/*` contents (later stages) · risks: shadcn is hand-set-up (Button only); remote mode verified only via `pnpm dev`, which runs all services · next: S1 data layer (needs `DATABASE_URL` from you)

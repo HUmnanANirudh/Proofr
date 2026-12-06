@@ -1,0 +1,80 @@
+# Decision log
+
+Format: **ID — title** · status · decision · why · alternative. New entries go at the bottom.
+**OPEN** entries need your call. Until then, the AI tool uses the default.
+
+## Decided
+
+**D-001 — Web framework** · DECIDED
+Next.js 15 (App Router) + TypeScript strict + Tailwind + shadcn/ui.
+Why: fast to a polished UI, deploys free on Vercel. Alt: Vite + React (no SSR, more glue).
+
+**D-002 — Microservices with a single-deploy fallback** · DECIDED
+Four Hono services (profile, match, compose, outreach) in a Turborepo, each exporting its
+`app`. `SERVICES_MODE=inprocess` mounts them in Next.js route handlers; `remote` runs them separately.
+Why: real service boundaries and contracts without four deploys putting the demo at risk.
+Alt: services as separate Next.js apps (heavier), or a plain monolith (weaker architecture story).
+
+**D-003 — Contracts** · DECIDED
+zod schemas in `packages/shared`, used for validation on both sides. Why: one source of truth.
+
+**D-004 — Database** · DECIDED
+Supabase Postgres, free tier, + Drizzle ORM + pgvector. Why: free, hosted, vector support.
+Alt: Neon (also fine) or SQLite/Turso.
+
+**D-005 — Ranking is deterministic, not LLM** · DECIDED
+Weighted signals with reason labels (weights in ARCHITECTURE.md). Why: explainable, fast, free,
+testable. The LLM is used only for extraction and writing.
+
+**D-006 — Embeddings** · DECIDED
+all-MiniLM-L6-v2 through transformers.js, computed at seed time (384-dimensional). Why: free and local.
+
+**D-007 — No auth** · DECIDED
+Single-user demo. Why: the reviewers won't use the product, and auth adds no value to the evaluation.
+
+**D-008 — SAFE_MODE** · DECIDED
+On by default. The recipient is forced to `TEST_RECIPIENT`, there's a UI banner, and a test covers it.
+Why: the brief forbids emailing real founders.
+
+**D-009 — No open-tracking pixels** · DECIDED
+Why: they hurt deliverability and privacy, and the brief only asks for simple tracking. Statuses are manual.
+
+**D-010 — Email verifier runs locally, not on Vercel** · DECIDED
+Why: SMTP probing needs outbound port 25, which serverless hosts block.
+
+**D-011 — No LinkedIn scraping** · DECIDED
+Store LinkedIn URLs only as links. Founder facts come from YC pages, company sites, personal
+sites and press, each with a `source_url`.
+
+## Open (default in brackets)
+
+**D-012 — Default LLM provider** · OPEN [Groq free tier, Llama 3.3 70B; Ollama + template as fallbacks]
+Question: does "no API keys needed" allow a free Groq key kept in env vars? If you want zero keys,
+set `LLM_PROVIDER=ollama` and show it running on Ollama in the demo.
+
+**D-013 — Mail transport for the test send** · OPEN [Ethereal by default, Gmail app password to yourself for the demo video]
+
+**D-014 — Where SMTP probing runs** · OPEN [your laptop, if port 25 is open; otherwise a small VPS]
+Test first: `nc -vz gmail-smtp-in.l.google.com 25`. Many Indian ISPs block it.
+If blocked, either rent a VPS that allows port 25, or verify with Hunter's free 50 credits
+and document that honestly.
+
+**D-015 — Size of the curated database** · OPEN [100 startups / about 150 founders; never fewer than 50]
+
+**D-016 — Startup selection criteria** · OPEN [India HQ, active, Seed–Series C, 10–500 people, hiring or recently funded, sectors you care about]
+
+**D-017 — Deploy services separately for the demo?** · OPEN [No: inprocess on one Vercel project; describe remote mode in the doc]
+
+## Added during build
+
+**D-018 — Web route forwards with `app.fetch`, not `hono/vercel`** · DECIDED
+`apps/web/lib/services.ts` strips `/api/<svc>` and calls the service `app.fetch` (inprocess) or proxies over HTTP (remote), so service routes are mounted at `/` in both modes.
+Why: one tiny code path for both modes, and no per-service basePath. Alt: `hono/vercel` `handle` per service.
+
+**D-019 — Tailwind v4 and a hand-written shadcn setup** · DECIDED
+Tailwind 4 (`@tailwindcss/postcss`), `components.json` plus `cn`/Button written by hand; more components get added as stages need them.
+Why: no tailwind.config and no interactive CLI in an unattended run.
+
+**D-020 — Tooling** · DECIDED
+Single root flat ESLint config (typescript-eslint) shared from `packages/config`; vitest per package; pnpm 12 `allowBuilds` permits esbuild's install script.
+Why: one lint command, minimal config.
