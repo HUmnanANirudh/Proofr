@@ -86,3 +86,6 @@ Why: you chose it; the Supabase direct host is IPv6-only and unreachable from th
 **D-022 — Neon Auth provisioned, wired as a proxy only** · DECIDED
 `auth: true` in `neon.ts`; `/api/auth/[...path]` proxies Managed Better Auth via `@neon/auth` (works on Next 15 despite its `>=16` peer). No login UI or middleware, so D-007 (no auth) still holds for the demo.
 Why: you asked for the service; protecting routes would break the single-user flow. Alt: Next 16 upgrade, login UI (revisit if you want real login).
+
+**D-023 — Next.js 16** · DECIDED
+Upgraded `apps/web` from 15 to 16.5 (React 19.3); supersedes the version in D-001. Why: you asked, and `@neon/auth` needs Next ≥ 16 (resolves D-022's peer mismatch).
