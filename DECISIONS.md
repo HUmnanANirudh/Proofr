@@ -26,7 +26,7 @@ Alt: Neon (also fine) or SQLite/Turso.
 Weighted signals with reason labels (weights in ARCHITECTURE.md). Why: explainable, fast, free,
 testable. The LLM is used only for extraction and writing.
 
-**D-006 — Embeddings** · DECIDED
+**D-006 — Embeddings** · SUPERSEDED by D-025
 all-MiniLM-L6-v2 through transformers.js, computed at seed time (384-dimensional). Why: free and local.
 
 **D-007 — No auth** · DECIDED
@@ -93,3 +93,7 @@ Upgraded `apps/web` from 15 to 16.5 (React 19.3); supersedes the version in D-00
 **D-024 — Interim company source: yc-oss, India-HQ, Active** · DECIDED
 `tools/data-pipeline` ingests yc-oss `companies/all.json` (open dataset, no robots.txt) and keeps companies whose first listed location ends in "India" and status is Active (154). Imported with `source='yc-oss'`, `source_url` = the YC page; stage is yc-oss's Early/Growth.
 Why: you asked for it for now; HQ-only follows D-016's "India HQ". The dataset has no founders, so people still come from curation (S2) and the 8 fake people remain until then.
+
+**D-025 — No embeddings for now; keyword sector match** · DECIDED
+Drop `embed.ts` and the transformers.js dependency from S2. The sector signal (15 pts) matches the user's chosen sectors/interests against company `sector` and YC tags by keyword (PLAN cut line 3). The `companies.embedding` column stays, unused, so embeddings can be added later if keyword matching proves weak.
+Why: the 15-point signal doesn't justify a ~90 MB model, slow first run and pgvector queries. Alt: embeddings (D-006).

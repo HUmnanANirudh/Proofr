@@ -54,10 +54,10 @@ S2 (manual curation) and S3/S4 (code) can overlap. Let the AI tool build S3/S4 w
   `data/companies.csv` and `data/founders.csv` (education, past companies, `source_urls`).
   Add non-YC Indian startups from public portfolio pages and news.
 - `import-curated.ts`: validate the CSVs with zod and upsert into the DB.
-- `embed.ts`: all-MiniLM-L6-v2 through transformers.js, filling `companies.embedding`.
+- ~~`embed.ts`~~ dropped (D-025): sector match is by keyword.
 
-**Done when:** ≥ 80 companies and ≥ 120 founders in the DB, each with a source URL and an embedding.
-**Commit:** `feat(S2): curated India startup database + embeddings`
+**Done when:** ≥ 80 companies and ≥ 120 founders in the DB, each with a source URL.
+**Commit:** `feat(S2): curated India startup database`
 
 ## S3 — Email finder (local CLI)
 **Tasks**
