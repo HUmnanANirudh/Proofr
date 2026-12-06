@@ -8,12 +8,11 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@coldmail/db": "workspace:*",
     "@coldmail/shared": "workspace:*",
-    "@hono/node-server": "^1.13.0",
     "drizzle-orm": "^0.36.4",
     "hono": "^4.6.0"
   },

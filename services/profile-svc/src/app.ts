@@ -1,7 +1,6 @@
 import { createDb, userProfile } from "@coldmail/db";
-import { ExtractRequestSchema, UserProfileSchema, type Health } from "@coldmail/shared";
+import { createService, ExtractRequestSchema, UserProfileSchema } from "@coldmail/shared";
 import { eq } from "drizzle-orm";
-import { Hono } from "hono";
 import { extractText, getDocumentProxy } from "unpdf";
 import { extractProfile } from "./extract";
 
@@ -9,9 +8,7 @@ const MAX_PDF = 5 * 1024 * 1024;
 let cached: ReturnType<typeof createDb>["db"] | undefined;
 const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
 
-export const app = new Hono();
-
-app.get("/health", (c) => c.json<Health>({ ok: true, service: "profile-svc" }));
+export const app = createService("profile");
 
 app.post("/profile/parse", async (c) => {
   const file = (await c.req.parseBody())["file"];

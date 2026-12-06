@@ -8,7 +8,6 @@
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
-    "db:seed:fake": "tsx --env-file=../../.env src/seed-fake.ts",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"
   },

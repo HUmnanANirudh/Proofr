@@ -1,6 +1,4 @@
-import { serve } from "@hono/node-server";
-import { SERVICES } from "@coldmail/shared";
+import { run } from "@coldmail/shared/serve";
 import { app } from "./app";
 
-const port = Number(process.env.PORT ?? SERVICES.compose.port);
-serve({ fetch: app.fetch, port }, () => console.log(`compose-svc listening on :${port}`));
+run("compose", app);

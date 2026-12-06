@@ -1,10 +1,7 @@
-import { PatchSchema, SendRequestSchema, type Health } from "@coldmail/shared";
-import { Hono } from "hono";
+import { createService, PatchSchema, SendRequestSchema } from "@coldmail/shared";
 import { board, patchCard, sendDraft } from "./outreach";
 
-export const app = new Hono();
-
-app.get("/health", (c) => c.json<Health>({ ok: true, service: "outreach-svc" }));
+export const app = createService("outreach");
 
 app.post("/outreach/send", async (c) => {
   const body = SendRequestSchema.safeParse(await c.req.json().catch(() => null));

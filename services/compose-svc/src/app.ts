@@ -1,15 +1,12 @@
 import {
+  createService,
   BatchRequestSchema,
   DraftRequestSchema,
   UpdateDraftSchema,
-  type Health,
 } from "@coldmail/shared";
-import { Hono } from "hono";
 import { composeDraft, listDrafts, updateDraft } from "./compose";
 
-export const app = new Hono();
-
-app.get("/health", (c) => c.json<Health>({ ok: true, service: "compose-svc" }));
+export const app = createService("compose");
 
 app.post("/compose/draft", async (c) => {
   const body = DraftRequestSchema.safeParse(await c.req.json().catch(() => null));

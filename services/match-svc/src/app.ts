@@ -1,11 +1,8 @@
-import { Hono } from "hono";
-import { RankRequestSchema, type Health } from "@coldmail/shared";
+import { createService, RankRequestSchema } from "@coldmail/shared";
 import { getPerson, listPeople } from "./people";
 import { rank } from "./rank";
 
-export const app = new Hono();
-
-app.get("/health", (c) => c.json<Health>({ ok: true, service: "match-svc" }));
+export const app = createService("match");
 
 app.get("/people", async (c) => c.json(await listPeople()));
 

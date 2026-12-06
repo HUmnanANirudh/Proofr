@@ -40,7 +40,7 @@ S2 (manual curation) and S3/S4 (code) can overlap. Let the AI tool build S3/S4 w
 ## S1 — Data layer
 **Tasks**
 - `packages/db`: Drizzle schema exactly as in ARCHITECTURE.md, with pgvector enabled.
-- Migrations against Supabase. `pnpm db:migrate` and `pnpm db:seed:fake` (5 companies, 8 people).
+- Migrations against Supabase. `pnpm db:migrate` (the fake seed was dropped).
 - A db client exported for services.
 
 **Done when:** migrations apply cleanly and the fake seed is queryable.

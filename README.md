@@ -14,6 +14,7 @@ cp .env.example .env        # set DATABASE_URL (Neon), TEST_RECIPIENT; optionall
 pnpm --filter @coldmail/db db:migrate
 pnpm --filter @coldmail/data-pipeline ingest:yc && pnpm --filter @coldmail/data-pipeline import:yc
 pnpm --filter @coldmail/data-pipeline ingest:yc-founders && pnpm --filter @coldmail/data-pipeline import:yc-founders
+pnpm --filter @coldmail/data-pipeline ingest:non-yc && pnpm --filter @coldmail/data-pipeline import:curated   # optional: non-YC startups from Wikipedia
 pnpm dev                    # web on :3000, services on :4001-4004
 ```
 
@@ -28,14 +29,13 @@ Methodology and measured numbers: `docs/METHODOLOGY.md`.
 
 1. Read `PROGRESS.md`: what's done and what's next.
 2. Read `DECISIONS.md`: anything marked **OPEN** needs your call. Each one has a default.
-3. Paste the prompt from `PROMPT.md` into your AI coding tool. It does one stage, then pushes.
+3. Ask your AI coding tool to take the next stage in `PLAN.md`; it follows `CLAUDE.md`.
 
 ## Files
 
 | File | What it's for |
 |---|---|
 | `CLAUDE.md` | Rules for the AI coding tool. Copy it to the repo root. |
-| `PROMPT.md` | The one short prompt for incremental pushes, plus a variant for each stage. |
 | `PLAN.md` | Stages S0–S10, each with tasks, acceptance checks, a time box and a commit message. |
 | `ARCHITECTURE.md` | Monorepo layout, services, API contracts, data model, env vars. |
 | `DECISIONS.md` | Decision log: what's decided, why, and what's still open. |
