@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DraftSchema, wordCount, type Draft, type PersonListItem, type Tone } from "@coldmail/shared";
+import { DraftSchema, SendResultSchema, wordCount, type Draft, type PersonListItem, type Tone } from "@coldmail/shared";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -30,15 +30,21 @@ export function ReviewWorkspace({ people, drafts: initial }: { people: PersonLis
     return body;
   };
 
-  const save = () => run("save", async () => {
+  const persist = async () => {
     const saved = DraftSchema.parse(await check(await fetch(`/api/compose/drafts/${d.id}`, { ...post({ subject: d.subject, body: d.body }), method: "PUT" })));
     setDrafts({ ...drafts, [person.id]: saved });
-    return "Saved";
-  });
+  };
+  const save = () => run("save", async () => { await persist(); return "Saved"; });
   const regenerate = () => run("regen", async () => {
     const fresh = DraftSchema.parse(await check(await fetch("/api/compose/compose/draft", post({ personId: person.id, tone }))));
     setDrafts({ ...drafts, [person.id]: fresh });
     return `Rewrote it in a ${tone} tone`;
+  });
+
+  const send = () => run("send", async () => {
+    await persist(); // never send an unsaved edit; a failed save aborts the send
+    const r = SendResultSchema.parse(await check(await fetch("/api/outreach/outreach/send", post({ draftId: d.id }))));
+    return `Sent to ${r.deliveredTo}${r.safeMode ? " (safe mode)" : ""}${r.previewUrl ? ` · preview: ${r.previewUrl}` : ""}`;
   });
 
   const n = wordCount(d.body);
@@ -85,7 +91,7 @@ export function ReviewWorkspace({ people, drafts: initial }: { people: PersonLis
             {TONES.map((t) => <option key={t}>{t}</option>)}
           </select>
           <Button variant="outline" disabled={busy !== ""} onClick={regenerate}>{busy === "regen" ? "Writing…" : "Regenerate"}</Button>
-          <Button disabled title="Available when sending is built">Send test</Button>
+          <Button disabled={busy !== ""} onClick={send}>{busy === "send" ? "Sending…" : "Send test"}</Button>
         </div>
         {msg && <p role={msg.ok ? "status" : "alert"} className={cn("text-sm", msg.ok ? "text-green-700" : "text-red-600")}>{msg.text}</p>}
       </div>

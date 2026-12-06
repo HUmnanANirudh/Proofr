@@ -1,54 +1,50 @@
 "use client";
 
 import { useState } from "react";
-import type { PersonListItem } from "@coldmail/shared";
-import { Button } from "@/components/ui/button";
+import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@coldmail/shared";
 
-const STATUSES = [
-  ["drafted", "Drafted"], ["sent", "Sent"], ["replied", "Replied"],
-  ["meeting", "Meeting"], ["closed", "Closed"], ["no_reply", "No reply"],
-] as const;
-type Status = (typeof STATUSES)[number][0];
-type Card = { personId: number; status: Status; note: string; followUp: string };
+const LABEL: Record<Status, string> = { drafted: "Drafted", sent: "Sent", replied: "Replied", meeting: "Meeting", closed: "Closed", no_reply: "No reply" };
 
-export function TrackerBoard({ people }: { people: PersonListItem[] }) {
-  const [cards, setCards] = useState<Card[]>([]);
-  const [pick, setPick] = useState("");
+export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
+  const [cards, setCards] = useState(initial);
+  const [error, setError] = useState("");
   const today = new Date().toISOString().slice(0, 10);
-  const available = people.filter((p) => !cards.some((c) => c.personId === p.id));
-  const patch = (id: number, p: Partial<Card>) => setCards(cards.map((c) => (c.personId === id ? { ...c, ...p } : c)));
+
+  const patch = async (personId: number, body: Partial<Pick<BoardCard, "status" | "note" | "followUpAt">>) => {
+    setError("");
+    try {
+      const res = await fetch(`/api/outreach/outreach/${personId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const saved = BoardCardSchema.parse(await res.json());
+      setCards((cs) => cs.map((c) => (c.personId === personId ? saved : c)));
+    } catch (e) {
+      setError(`Couldn't save that change: ${(e as Error).message}`);
+    }
+  };
+  // Notes save on blur, so typing doesn't write an event per keystroke.
+  const typeNote = (personId: number, note: string) => setCards((cs) => cs.map((c) => (c.personId === personId ? { ...c, note } : c)));
 
   return (
     <>
-      <div className="mb-4 flex gap-3">
-        <select aria-label="Person" value={pick} onChange={(e) => setPick(e.target.value)} className="h-9 rounded-md border border-border bg-white px-2 text-sm">
-          <option value="">Add a person…</option>
-          {available.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.company.name}</option>)}
-        </select>
-        <Button
-          disabled={!pick}
-          onClick={() => { setCards([...cards, { personId: Number(pick), status: "drafted", note: "", followUp: "" }]); setPick(""); }}
-        >Add</Button>
-      </div>
-
+      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
       <div className="grid gap-4 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">
-        {STATUSES.map(([key, label]) => {
+        {STATUSES.map((key) => {
           const col = cards.filter((c) => c.status === key);
           return (
-            <section key={key} aria-label={label} className="min-h-40 space-y-3 rounded-lg bg-black/5 p-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{label} · {col.length}</h2>
+            <section key={key} aria-label={LABEL[key]} className="min-h-40 space-y-3 rounded-lg bg-black/5 p-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{LABEL[key]} · {col.length}</h2>
               {col.map((c) => {
-                const p = people.find((x) => x.id === c.personId);
-                const overdue = c.followUp !== "" && c.followUp < today && key !== "closed";
+                const due = c.followUpAt?.slice(0, 10) ?? "";
+                const overdue = due !== "" && due < today && key !== "closed" && key !== "no_reply";
                 return (
                   <article key={c.personId} className="space-y-2 rounded-md border border-border bg-white p-3 text-sm">
-                    <p className="font-medium">{p?.name} <span className="font-normal text-muted">· {p?.company.name}</span></p>
+                    <p className="font-medium">{c.name} <span className="font-normal text-muted">· {c.company}</span></p>
                     <select aria-label="Status" value={c.status} onChange={(e) => patch(c.personId, { status: e.target.value as Status })} className="h-8 w-full rounded border border-border px-1 text-xs">
-                      {STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                      {STATUSES.map((k) => <option key={k} value={k}>{LABEL[k]}</option>)}
                     </select>
-                    <input aria-label="Note" placeholder="Note" value={c.note} onChange={(e) => patch(c.personId, { note: e.target.value })} className="h-8 w-full rounded border border-border px-2 text-xs" />
+                    <input aria-label="Note" placeholder="Note" value={c.note ?? ""} onChange={(e) => typeNote(c.personId, e.target.value)} onBlur={(e) => patch(c.personId, { note: e.target.value })} className="h-8 w-full rounded border border-border px-2 text-xs" />
                     <div className="flex items-center gap-2">
-                      <input aria-label="Follow-up date" type="date" value={c.followUp} onChange={(e) => patch(c.personId, { followUp: e.target.value })} className="h-8 flex-1 rounded border border-border px-1 text-xs" />
+                      <input aria-label="Follow-up date" type="date" value={due} onChange={(e) => patch(c.personId, { followUpAt: e.target.value || null })} className="h-8 flex-1 rounded border border-border px-1 text-xs" />
                       {overdue && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">Overdue</span>}
                     </div>
                   </article>

@@ -4,3 +4,4 @@ export * from "./people";
 export * from "./profile";
 export * from "./scoring";
 export * from "./compose";
+export * from "./outreach";

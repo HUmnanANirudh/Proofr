@@ -11,13 +11,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@coldmail/db": "workspace:*",
     "@coldmail/shared": "workspace:*",
     "@hono/node-server": "^1.13.0",
-    "hono": "^4.6.0"
+    "drizzle-orm": "^0.36.4",
+    "hono": "^4.6.0",
+    "nodemailer": "^10.6.3",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@coldmail/config": "workspace:*",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4.19.0",
     "vitest": "^2.0.0"
   }

@@ -1,5 +1,5 @@
 import "server-only";
-import { DraftSchema, PersonDetailSchema, PersonListItemSchema, RankedPersonSchema, type Draft, type PersonDetail, type PersonListItem, type RankedPerson } from "@coldmail/shared";
+import { BoardSchema, DraftSchema, PersonDetailSchema, PersonListItemSchema, RankedPersonSchema, type BoardCard, type Draft, type PersonDetail, type PersonListItem, type RankedPerson } from "@coldmail/shared";
 import { z } from "zod";
 import { forward } from "./services";
 
@@ -19,3 +19,7 @@ export const getRanked = (): Promise<RankedPerson[]> =>
   });
 
 export const getDrafts = (): Promise<Draft[]> => call("compose", "/drafts", z.array(DraftSchema));
+
+export async function getBoard(): Promise<BoardCard[]> {
+  return Object.values(await call("outreach", "/outreach/board", BoardSchema)).flat();
+}
