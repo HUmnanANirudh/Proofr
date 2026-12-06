@@ -1,3 +1,5 @@
 export * from "./health";
 export * from "./services";
 export * from "./people";
+export * from "./profile";
+export * from "./scoring";

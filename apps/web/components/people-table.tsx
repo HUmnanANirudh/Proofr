@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { PersonListItem } from "@coldmail/shared";
+import type { RankedPerson } from "@coldmail/shared";
 import { EmailBadge } from "@/components/email-badge";
 import { PersonDrawer } from "@/components/person-drawer";
 
 const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort();
 
-export function PeopleTable({ people }: { people: PersonListItem[] }) {
+export function PeopleTable({ people }: { people: RankedPerson[] }) {
   const [f, setF] = useState({ sector: "", stage: "", city: "" });
   const [openId, setOpenId] = useState<number | null>(null);
   const close = useCallback(() => setOpenId(null), []);
@@ -46,8 +46,13 @@ export function PeopleTable({ people }: { people: PersonListItem[] }) {
                   <td className="px-4 py-3">{p.title}</td>
                   <td className="px-4 py-3">{p.company.name}</td>
                   <td className="px-4 py-3">{p.company.stage}</td>
-                  <td className="px-4 py-3 text-muted" title="Ranking arrives in the next stage">—</td>
-                  <td className="px-4 py-3 text-muted">—</td>
+                  <td className="px-4 py-3">
+                    <ul className="flex flex-wrap gap-1">
+                      {p.reasons.map((r) => <li key={r.kind} className="rounded-full bg-black/5 px-2 py-0.5 text-xs">{r.label}</li>)}
+                      {p.reasons.length === 0 && <li className="text-xs text-muted">No shared background</li>}
+                    </ul>
+                  </td>
+                  <td className="px-4 py-3 font-medium tabular-nums">{p.score}</td>
                   <td className="px-4 py-3"><EmailBadge status={p.email?.status} /></td>
                 </tr>
               ))}

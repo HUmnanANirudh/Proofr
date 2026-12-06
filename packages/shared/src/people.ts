@@ -16,6 +16,7 @@ export const PersonListItemSchema = z.object({
     stage: z.string().nullable(),
     city: z.string().nullable(),
     isHiring: z.boolean(),
+    oneLiner: z.string().nullable(),
   }),
   email: z.object({ status: EmailStatusSchema, confidence: z.number() }).nullable(),
 });
@@ -26,7 +27,6 @@ export const PersonDetailSchema = PersonListItemSchema.extend({
   linkedinUrl: z.string().nullable(),
   sourceUrls: z.array(z.string()),
   company: PersonListItemSchema.shape.company.extend({
-    oneLiner: z.string().nullable(),
     website: z.string().nullable(),
     teamSize: z.number().nullable(),
     sourceUrl: z.string(),
@@ -34,3 +34,22 @@ export const PersonDetailSchema = PersonListItemSchema.extend({
   email: z.object({ address: z.string(), status: EmailStatusSchema, confidence: z.number() }).nullable(),
 });
 export type PersonDetail = z.infer<typeof PersonDetailSchema>;
+
+const ReasonSchema = z.object({ kind: z.string(), label: z.string(), weight: z.number() });
+
+export const RankRequestSchema = z.object({
+  filters: z.object({
+    sector: z.string().optional(),
+    stage: z.string().optional(),
+    city: z.string().optional(),
+    hiringOnly: z.boolean().optional(),
+  }).default({}),
+  limit: z.number().int().positive().max(500).default(200),
+});
+export type RankRequest = z.infer<typeof RankRequestSchema>;
+
+export const RankedPersonSchema = PersonListItemSchema.extend({
+  score: z.number().min(0).max(100),
+  reasons: z.array(ReasonSchema),
+});
+export type RankedPerson = z.infer<typeof RankedPersonSchema>;
