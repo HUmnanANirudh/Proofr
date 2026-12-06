@@ -6,6 +6,8 @@
   "scripts": {
     "ingest:yc": "tsx src/ingest-yc.ts",
     "import:yc": "tsx --env-file=../../.env src/import-yc.ts",
+    "ingest:yc-founders": "tsx src/ingest-yc-founders.ts",
+    "import:yc-founders": "tsx --env-file=../../.env src/import-yc-founders.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },
