@@ -107,5 +107,11 @@ New Neon project `Proofr-sg` (`aws-ap-southeast-1`), linked via `neon init` (bra
 Why: you asked for speed from India. When deploying (S8), put the Vercel functions in Singapore (`sin1`) too, or the gain is lost. The old project (`winter-resonance-77379127`) is still there; delete it when you are happy.
 
 **D-028 — Non-YC startups from Wikipedia** · DECIDED
-~35 well-known Indian non-YC startups are listed by name in `non-yc-seed.ts`; description, bio and background come only from each Wikipedia summary, which is also the `source_url`. A founder is dropped unless their summary mentions the company. Imported with `source='curated'`; `is_hiring` is false because it is unknown.
+~35 well-known Indian non-YC startups are listed by name in `non-yc-seed.ts` (15 had a verifiable Wikipedia page and founder: 15 companies, 19 founders; the rest were dropped, not guessed); description, bio and background come only from each Wikipedia summary, which is also the `source_url`. A founder is dropped unless their summary mentions the company. Imported with `source='curated'`; `is_hiring` is false because it is unknown.
 Why: sourced and checkable, no scraping of LinkedIn. These are mostly late-stage companies, not 10-500 person teams (D-016).
+
+**D-029 — Entrackr is not used as a data source** · DECIDED
+Entrackr's robots.txt allows crawling, but its Terms of Use forbid "systematic or automated data collection (scraping, data mining, data extraction)" and storing its material elsewhere without written consent. CLAUDE.md rule: no scraping against terms. Wikipedia (API use allowed, rate limits honoured) stays the source for non-YC startups. Options if Entrackr is wanted: get written permission from Entrackr, or read it by hand and enter facts into a CSV yourself with the article URL as `source_url`.
+
+**D-030 — UI direction: warm, calm, plain-spoken** · DECIDED
+Warm paper neutrals, one teal accent, Figtree. One header nav (the four steps) replaces the sidebar and the stepper. Shared `ui/` pieces (Button, Field, EmptyState, PageHeader, Chip, Notice) and `lib/api.ts` replace repeated class strings and fetch helpers. Native `<dialog>` for the profile drawer. Copy names the action and the recovery.
