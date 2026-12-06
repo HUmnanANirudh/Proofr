@@ -20,7 +20,15 @@ describe("fallbackExtract", () => {
 describe("extractProfile", () => {
   it("falls back without an LLM and merges the answers", async () => {
     process.env.LLM_PROVIDER = "template";
-    const { profile, usedLlm } = await extractProfile({ text: cv, answers: { hometown: "Pune", interests: ["fintech"], targetRoles: ["PM"], sectors: ["Fintech"] } });
+    const { profile, usedLlm } = await extractProfile({
+      text: cv,
+      answers: {
+        hometown: "Pune",
+        interests: ["fintech"],
+        targetRoles: ["PM"],
+        sectors: ["Fintech"],
+      },
+    });
     expect(usedLlm).toBe(false);
     expect(profile).toMatchObject({ hometown: "Pune", sectors: ["Fintech"], targetRoles: ["PM"] });
   });

@@ -9,7 +9,11 @@ type Fetcher = { fetch: (req: Request) => Response | Promise<Response> };
 const apps: Record<ServiceName, Fetcher> = { profile, match, compose, outreach };
 
 /** Forward a request to a service: in-process (same code, one deploy) or over HTTP (remote). */
-export function forward(svc: ServiceName, path: string[], req: Request): Promise<Response> | Response {
+export function forward(
+  svc: ServiceName,
+  path: string[],
+  req: Request,
+): Promise<Response> | Response {
   const url = new URL(req.url);
   const rest = `/${path.join("/")}${url.search}`;
   if (process.env.SERVICES_MODE === "remote") {

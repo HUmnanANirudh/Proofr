@@ -13,7 +13,17 @@ export type YcCompany = {
 };
 
 export const CSV_COLUMNS = [
-  "name", "domain", "website", "one_liner", "sector", "stage", "batch", "city", "team_size", "is_hiring", "source_url",
+  "name",
+  "domain",
+  "website",
+  "one_liner",
+  "sector",
+  "stage",
+  "batch",
+  "city",
+  "team_size",
+  "is_hiring",
+  "source_url",
 ] as const;
 export type CsvRow = Record<(typeof CSV_COLUMNS)[number], string>;
 
@@ -23,7 +33,9 @@ const hq = (c: YcCompany) => (c.all_locations ?? "").split(";")[0]?.trim() ?? ""
 export const isActiveIndia = (c: YcCompany) => c.status === "Active" && /,\s*India$/i.test(hq(c));
 
 export function toRow(c: YcCompany): CsvRow {
-  const parts = hq(c).split(",").map((s) => s.trim());
+  const parts = hq(c)
+    .split(",")
+    .map((s) => s.trim());
   const website = (c.website ?? "").split(/[,\s]+/)[0] ?? ""; // some entries list several URLs
   let domain = "";
   try {

@@ -8,14 +8,24 @@ describe("SAFE_MODE", () => {
     expect(isSafeMode({ SAFE_MODE: "false" })).toBe(false);
   });
   it("redirects to TEST_RECIPIENT whatever the founder's address is", () => {
-    expect(resolveRecipient({ safeMode: true, testRecipient: "me@test.dev", founderAddress: "founder@real.com" })).toBe("me@test.dev");
+    expect(
+      resolveRecipient({
+        safeMode: true,
+        testRecipient: "me@test.dev",
+        founderAddress: "founder@real.com",
+      }),
+    ).toBe("me@test.dev");
     expect(resolveRecipient({ safeMode: true, testRecipient: "me@test.dev" })).toBe("me@test.dev");
   });
   it("refuses to send when safe mode has no TEST_RECIPIENT, rather than falling back to the founder", () => {
-    expect(() => resolveRecipient({ safeMode: true, founderAddress: "founder@real.com" })).toThrow(/TEST_RECIPIENT/);
+    expect(() => resolveRecipient({ safeMode: true, founderAddress: "founder@real.com" })).toThrow(
+      /TEST_RECIPIENT/,
+    );
   });
   it("only uses the founder's address with safe mode off", () => {
-    expect(resolveRecipient({ safeMode: false, founderAddress: "founder@real.com" })).toBe("founder@real.com");
+    expect(resolveRecipient({ safeMode: false, founderAddress: "founder@real.com" })).toBe(
+      "founder@real.com",
+    );
     expect(() => resolveRecipient({ safeMode: false })).toThrow();
   });
 });

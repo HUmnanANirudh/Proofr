@@ -9,5 +9,9 @@ const STYLE = {
 
 export function EmailBadge({ status }: { status: keyof typeof STYLE | undefined }) {
   const s = status ?? "unknown";
-  return <span className={cn("rounded-full px-2 py-0.5 text-xs", STYLE[s])}>{status ? s.replace("_", " ") : "not checked"}</span>;
+  return (
+    <span className={cn("rounded-full px-2 py-0.5 text-xs", STYLE[s])}>
+      {status ? s.replace("_", " ") : "not checked"}
+    </span>
+  );
 }

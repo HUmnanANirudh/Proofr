@@ -14,8 +14,14 @@ export const DraftSchema = z.object({
 });
 export type Draft = z.infer<typeof DraftSchema>;
 
-export const DraftRequestSchema = z.object({ personId: z.number().int(), tone: ToneSchema.default("warm") });
-export const BatchRequestSchema = z.object({ personIds: z.array(z.number().int()).min(1).max(20), tone: ToneSchema.default("warm") });
+export const DraftRequestSchema = z.object({
+  personId: z.number().int(),
+  tone: ToneSchema.default("warm"),
+});
+export const BatchRequestSchema = z.object({
+  personIds: z.array(z.number().int()).min(1).max(20),
+  tone: ToneSchema.default("warm"),
+});
 export const UpdateDraftSchema = z.object({ subject: z.string().min(1), body: z.string().min(1) });
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;

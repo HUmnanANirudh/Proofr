@@ -7,7 +7,9 @@ export const PersonListItemSchema = z.object({
   name: z.string(),
   title: z.string().nullable(),
   location: z.string().nullable(),
-  education: z.array(z.object({ school: z.string(), degree: z.string().optional(), year: z.number().optional() })),
+  education: z.array(
+    z.object({ school: z.string(), degree: z.string().optional(), year: z.number().optional() }),
+  ),
   pastCompanies: z.array(z.object({ name: z.string(), role: z.string().optional() })),
   company: z.object({
     id: z.number(),
@@ -31,19 +33,23 @@ export const PersonDetailSchema = PersonListItemSchema.extend({
     teamSize: z.number().nullable(),
     sourceUrl: z.string(),
   }),
-  email: z.object({ address: z.string(), status: EmailStatusSchema, confidence: z.number() }).nullable(),
+  email: z
+    .object({ address: z.string(), status: EmailStatusSchema, confidence: z.number() })
+    .nullable(),
 });
 export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 
 const ReasonSchema = z.object({ kind: z.string(), label: z.string(), weight: z.number() });
 
 export const RankRequestSchema = z.object({
-  filters: z.object({
-    sector: z.string().optional(),
-    stage: z.string().optional(),
-    city: z.string().optional(),
-    hiringOnly: z.boolean().optional(),
-  }).default({}),
+  filters: z
+    .object({
+      sector: z.string().optional(),
+      stage: z.string().optional(),
+      city: z.string().optional(),
+      hiringOnly: z.boolean().optional(),
+    })
+    .default({}),
   limit: z.number().int().positive().max(500).default(200),
 });
 export type RankRequest = z.infer<typeof RankRequestSchema>;

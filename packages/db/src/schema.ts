@@ -1,5 +1,13 @@
 import {
-  boolean, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, vector,
+  boolean,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export type Education = { school: string; degree?: string; year?: number };
@@ -26,7 +34,9 @@ export const companies = pgTable("companies", {
 
 export const people = pgTable("people", {
   id: serial("id").primaryKey(),
-  companyId: integer("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
+  companyId: integer("company_id")
+    .notNull()
+    .references(() => companies.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   title: text("title"),
   education: jsonb("education").$type<Education[]>().notNull().default([]),
@@ -39,7 +49,9 @@ export const people = pgTable("people", {
 
 export const emails = pgTable("emails", {
   id: serial("id").primaryKey(),
-  personId: integer("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  personId: integer("person_id")
+    .notNull()
+    .references(() => people.id, { onDelete: "cascade" }),
   address: text("address").notNull(),
   pattern: text("pattern"),
   status: emailStatus("status").notNull().default("unknown"),
@@ -58,7 +70,9 @@ export const userProfile = pgTable("user_profile", {
 
 export const drafts = pgTable("drafts", {
   id: serial("id").primaryKey(),
-  personId: integer("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  personId: integer("person_id")
+    .notNull()
+    .references(() => people.id, { onDelete: "cascade" }),
   subject: text("subject").notNull(),
   body: text("body").notNull(),
   factsUsed: jsonb("facts_used").$type<string[]>().notNull().default([]),
@@ -69,7 +83,9 @@ export const drafts = pgTable("drafts", {
 
 export const outreachEvents = pgTable("outreach_events", {
   id: serial("id").primaryKey(),
-  personId: integer("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  personId: integer("person_id")
+    .notNull()
+    .references(() => people.id, { onDelete: "cascade" }),
   draftId: integer("draft_id").references(() => drafts.id, { onDelete: "set null" }),
   type: text("type").notNull(),
   status: text("status").notNull(),

@@ -22,7 +22,8 @@ app.get("/outreach/board", async (c) => c.json(await board()));
 app.patch("/outreach/:personId", async (c) => {
   const body = PatchSchema.safeParse(await c.req.json().catch(() => null));
   const personId = Number(c.req.param("personId"));
-  if (!body.success || !Number.isInteger(personId)) return c.json({ error: "invalid request" }, 400);
+  if (!body.success || !Number.isInteger(personId))
+    return c.json({ error: "invalid request" }, 400);
   const updated = await patchCard(personId, body.data);
   return updated ? c.json(updated) : c.json({ error: "person not found" }, 404);
 });

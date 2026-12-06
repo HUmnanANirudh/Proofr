@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SafeModeBanner } from "@/components/safe-mode-banner";
 
-export const metadata: Metadata = { title: "Coldmail", description: "Warm outreach to Indian startup founders" };
+export const metadata: Metadata = {
+  title: "Coldmail",
+  description: "Warm outreach to Indian startup founders",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

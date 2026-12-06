@@ -26,31 +26,62 @@ const base = () =>
     .leftJoin(emails, eq(emails.personId, people.id));
 
 const company = (c: typeof companies.$inferSelect) => ({
-  id: c.id, name: c.name, sector: c.sector, stage: c.stage, city: c.city, isHiring: c.isHiring, oneLiner: c.oneLiner,
+  id: c.id,
+  name: c.name,
+  sector: c.sector,
+  stage: c.stage,
+  city: c.city,
+  isHiring: c.isHiring,
+  oneLiner: c.oneLiner,
 });
-type EmailRow = { address: string | null; status: "valid" | "catch_all" | "invalid" | "unknown" | null; confidence: number | null } | null;
+type EmailRow = {
+  address: string | null;
+  status: "valid" | "catch_all" | "invalid" | "unknown" | null;
+  confidence: number | null;
+} | null;
 const email = (e: EmailRow) =>
-  e?.status && e.address !== null ? { address: e.address, status: e.status, confidence: e.confidence ?? 0 } : null;
+  e?.status && e.address !== null
+    ? { address: e.address, status: e.status, confidence: e.confidence ?? 0 }
+    : null;
 
 export async function listPeople(): Promise<PersonListItem[]> {
   const rows = await base().orderBy(desc(emails.confidence), people.name);
   const seen = new Set<number>();
-  return rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).map((r) => ({
-    id: r.id, name: r.name, title: r.title, location: r.location,
-    education: r.education, pastCompanies: r.pastCompanies,
-    company: company(r.company),
-    email: r.email?.status ? { status: r.email.status, confidence: r.email.confidence ?? 0 } : null,
-  }));
+  return rows
+    .filter((r) => !seen.has(r.id) && seen.add(r.id))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      title: r.title,
+      location: r.location,
+      education: r.education,
+      pastCompanies: r.pastCompanies,
+      company: company(r.company),
+      email: r.email?.status
+        ? { status: r.email.status, confidence: r.email.confidence ?? 0 }
+        : null,
+    }));
 }
 
 export async function getPerson(id: number): Promise<PersonDetail | null> {
   const [r] = await base().where(eq(people.id, id)).orderBy(desc(emails.confidence)).limit(1);
   if (!r) return null;
   return {
-    id: r.id, name: r.name, title: r.title, location: r.location,
-    education: r.education, pastCompanies: r.pastCompanies,
-    bio: r.bio, linkedinUrl: r.linkedinUrl, sourceUrls: r.sourceUrls,
-    company: { ...company(r.company), website: r.company.website, teamSize: r.company.teamSize, sourceUrl: r.company.sourceUrl },
+    id: r.id,
+    name: r.name,
+    title: r.title,
+    location: r.location,
+    education: r.education,
+    pastCompanies: r.pastCompanies,
+    bio: r.bio,
+    linkedinUrl: r.linkedinUrl,
+    sourceUrls: r.sourceUrls,
+    company: {
+      ...company(r.company),
+      website: r.company.website,
+      teamSize: r.company.teamSize,
+      sourceUrl: r.company.sourceUrl,
+    },
     email: email(r.email),
   };
 }

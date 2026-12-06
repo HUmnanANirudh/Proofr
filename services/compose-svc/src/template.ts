@@ -17,7 +17,11 @@ export function templateDraft(i: DraftInput, tone: Tone): { subject: string; bod
   const common = i.facts.slice(0, 2).map((f) => clip(f, 8));
   const ground = common.length ? ` A little common ground: ${common.join("; ")}.` : "";
   const ask = i.role ? ` I am looking for a ${i.role} role,` : " I am early in my career,";
-  const subject = (common[0] ? `${common[0]}: a quick question about ${i.company}` : `A quick question about ${i.company}`).slice(0, 80);
+  const subject = (
+    common[0]
+      ? `${common[0]}: a quick question about ${i.company}`
+      : `A quick question about ${i.company}`
+  ).slice(0, 80);
 
   const bodies: Record<Tone, string> = {
     warm: `Hi ${i.firstName},\n\nI came across ${what}, and it stood out to me.${ground}\n\nI'm ${i.me}.${ask} and I would love to learn how your team approaches its early product and engineering challenges, and where someone with my background could be most useful.\n\nWould you be open to a 15-minute call in the next couple of weeks? If it is easier, I am happy to send a short summary of my work first.\n\nThank you for your time,\n${i.me}`,

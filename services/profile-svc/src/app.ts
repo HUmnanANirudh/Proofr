@@ -44,7 +44,11 @@ app.put("/profile", async (c) => {
   if (!body.success) return c.json({ error: "invalid profile" }, 400);
   const db = getDb();
   const [row] = await db.select({ id: userProfile.id }).from(userProfile).limit(1);
-  if (row) await db.update(userProfile).set({ data: body.data, updatedAt: new Date() }).where(eq(userProfile.id, row.id));
+  if (row)
+    await db
+      .update(userProfile)
+      .set({ data: body.data, updatedAt: new Date() })
+      .where(eq(userProfile.id, row.id));
   else await db.insert(userProfile).values({ data: body.data });
   return c.json(body.data);
 });

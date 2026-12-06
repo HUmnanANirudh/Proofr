@@ -4,7 +4,13 @@ import { ToneSchema, wordCount } from "@coldmail/shared";
 
 const TONES = ToneSchema.options;
 
-const base: DraftInput = { firstName: "Asha", company: "Payly", oneLiner: "UPI payments for small shops.", me: "Rohan", facts: [] };
+const base: DraftInput = {
+  firstName: "Asha",
+  company: "Payly",
+  oneLiner: "UPI payments for small shops.",
+  me: "Rohan",
+  facts: [],
+};
 const longOneLiner = "word ".repeat(40).trim();
 
 describe("templateDraft", () => {
@@ -13,7 +19,15 @@ describe("templateDraft", () => {
       base,
       { ...base, oneLiner: null },
       { ...base, role: "product manager", facts: ["Both IIT Delhi", "Ex-Razorpay like you"] },
-      { ...base, oneLiner: longOneLiner, facts: ["Fintech, which you said you want and care about deeply every day", "Both in Bengaluru"], role: "backend engineer" },
+      {
+        ...base,
+        oneLiner: longOneLiner,
+        facts: [
+          "Fintech, which you said you want and care about deeply every day",
+          "Both in Bengaluru",
+        ],
+        role: "backend engineer",
+      },
     ];
     for (const v of variants) {
       const n = wordCount(templateDraft(v, tone).body);

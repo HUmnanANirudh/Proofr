@@ -1,4 +1,9 @@
-import { BatchRequestSchema, DraftRequestSchema, UpdateDraftSchema, type Health } from "@coldmail/shared";
+import {
+  BatchRequestSchema,
+  DraftRequestSchema,
+  UpdateDraftSchema,
+  type Health,
+} from "@coldmail/shared";
 import { Hono } from "hono";
 import { composeDraft, listDrafts, updateDraft } from "./compose";
 

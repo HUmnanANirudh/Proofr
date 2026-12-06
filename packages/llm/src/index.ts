@@ -32,7 +32,12 @@ export async function complete(prompt: string, opts: { json?: boolean } = {}): P
     if (provider === "ollama") {
       const r = (await post(`${process.env.OLLAMA_URL ?? "http://localhost:11434"}/api/generate`, {
         method: "POST",
-        body: JSON.stringify({ model: process.env.OLLAMA_MODEL ?? "llama3.1:8b", prompt, stream: false, ...(opts.json && { format: "json" }) }),
+        body: JSON.stringify({
+          model: process.env.OLLAMA_MODEL ?? "llama3.1:8b",
+          prompt,
+          stream: false,
+          ...(opts.json && { format: "json" }),
+        }),
       })) as { response?: string };
       return r.response ?? "";
     }
@@ -43,7 +48,10 @@ export async function complete(prompt: string, opts: { json?: boolean } = {}): P
 }
 
 /** Ask for JSON and validate it with zod; any failure is LlmUnavailable so the caller falls back. */
-export async function json<T>(prompt: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): Promise<T> {
+export async function json<T>(
+  prompt: string,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+): Promise<T> {
   const raw = await complete(prompt, { json: true });
   try {
     return schema.parse(JSON.parse(raw.replace(/^```(?:json)?|```$/gm, "").trim()));
