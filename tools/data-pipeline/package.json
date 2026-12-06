@@ -1,0 +1,24 @@
+{
+  "name": "@coldmail/data-pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ingest:yc": "tsx src/ingest-yc.ts",
+    "import:yc": "tsx --env-file=../../.env src/import-yc.ts",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@coldmail/db": "workspace:*",
+    "csv-parse": "^5.5.0",
+    "csv-stringify": "^6.5.0",
+    "drizzle-orm": "^0.36.0"
+  },
+  "devDependencies": {
+    "@coldmail/config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "vitest": "^2.0.0"
+  }
+}

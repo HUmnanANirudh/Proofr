@@ -89,3 +89,7 @@ Why: you asked for the service; protecting routes would break the single-user fl
 
 **D-023 — Next.js 16** · DECIDED
 Upgraded `apps/web` from 15 to 16.5 (React 19.3); supersedes the version in D-001. Why: you asked, and `@neon/auth` needs Next ≥ 16 (resolves D-022's peer mismatch).
+
+**D-024 — Interim company source: yc-oss, India-HQ, Active** · DECIDED
+`tools/data-pipeline` ingests yc-oss `companies/all.json` (open dataset, no robots.txt) and keeps companies whose first listed location ends in "India" and status is Active (154). Imported with `source='yc-oss'`, `source_url` = the YC page; stage is yc-oss's Early/Growth.
+Why: you asked for it for now; HQ-only follows D-016's "India HQ". The dataset has no founders, so people still come from curation (S2) and the 8 fake people remain until then.
