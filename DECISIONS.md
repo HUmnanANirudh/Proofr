@@ -100,7 +100,7 @@ Only companies' own sites + the yc-oss dataset. robots.txt respected, 1 req/s pe
 User-Agent. No LinkedIn, no Google results pages, no GitHub commit emails. Why: the brief's
 "respect the terms" rule, and privacy.
 
-**D-024 — Deliverability defaults** · OPEN [Tue–Thu, 09:30–11:30 recipient time, cap 20/day (10 while warming up), 3–8 min random gap]
+**D-024 — Deliverability defaults** · DECIDED (see D-034) [Tue–Thu, 09:30–11:30 recipient time, cap 20/day (10 while warming up), 3–8 min random gap]
 
 **D-025 — Database and file storage** · DECIDED (Mon 7 Dec)
 Neon Postgres for structured data (companies, people, emails, users, templates, send_jobs, settings,
@@ -137,3 +137,12 @@ each disallowed path is logged. Why: the brief's "respect the terms" rule, and a
 TipTap is skipped (Phase 2 cut line 4): a textarea with merge tags, live preview and the deliverability check
 keeps the email plain text, as D-019 prefers. Autosave stores the text as typed (tags unfilled); tags are filled in
 for good when the draft is sent. `templates.user_id` defaults to 1, the demo user (D-018), with no `users` table yet.
+
+
+**D-034 — Scheduler: one send path, fail-closed dispatcher** · DECIDED (Mon 7 Dec)
+Manual and scheduled sends both go through `deliver()` in outreach-svc, so SAFE_MODE applies to both and a test
+covers the dispatcher. `POST /outreach/dispatch` needs the `x-cron-secret` header and refuses everything when
+`CRON_SECRET` is unset. The "Send due now" button posts to `/api/dispatch`, which adds the secret on the server.
+Slots follow the D-024 defaults (now DECIDED as the starting settings, editable on the Schedule page): Tue-Thu,
+09:30-11:30 in the chosen timezone, 20 a day, 3-8 minutes apart. Retries: 3 attempts, 5 min x attempt backoff.
+A `replied` status cancels that person's queued jobs, both on the status change and at dispatch time.

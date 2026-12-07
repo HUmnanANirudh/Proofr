@@ -133,3 +133,41 @@ export const templates = pgTable("templates", {
   body: text("body").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const sendJobStatus = pgEnum("send_job_status", [
+  "queued",
+  "sending",
+  "sent",
+  "failed",
+  "cancelled",
+]);
+
+// subject/body/resume_path are copied from the draft at scheduling time (D-025), so a send never
+// depends on a draft that may have changed since.
+export const sendJobs = pgTable("send_jobs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().default(1),
+  draftId: integer("draft_id").references(() => drafts.id, { onDelete: "set null" }),
+  personId: integer("person_id")
+    .notNull()
+    .references(() => people.id, { onDelete: "cascade" }),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  resumePath: text("resume_path"),
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  status: sendJobStatus("status").notNull().default("queued"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  sentAt: timestamp("sent_at"),
+});
+
+export const sendingSettings = pgTable("sending_settings", {
+  userId: integer("user_id").primaryKey().default(1),
+  timezone: text("timezone").notNull(),
+  days: integer("days").array().notNull(),
+  windowStart: text("window_start").notNull(),
+  windowEnd: text("window_end").notNull(),
+  dailyCap: integer("daily_cap").notNull(),
+  minGapS: integer("min_gap_s").notNull(),
+  maxGapS: integer("max_gap_s").notNull(),
+});

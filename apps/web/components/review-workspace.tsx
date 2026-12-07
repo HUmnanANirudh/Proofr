@@ -141,6 +141,12 @@ export function ReviewWorkspace({
       setDirty(false);
       return `Rewritten in a ${tone} tone.`;
     });
+  const scheduleNow = (ids: number[]) =>
+    run("schedule", async () => {
+      await persist(filled); // the job copies the saved text, so save the current edit first
+      await api("/outreach/outreach/schedule", jsonInit("POST", { draftIds: ids }));
+      return `Scheduled ${ids.length} ${ids.length === 1 ? "email" : "emails"}. See the times on the Schedule page.`;
+    });
   const send = () =>
     run("send", async () => {
       await persist(filled); // merge tags are filled in for good; a failed save aborts the send
@@ -257,6 +263,16 @@ export function ReviewWorkspace({
           </Select>
           <Button variant="outline" disabled={busy !== ""} onClick={rewrite}>
             {busy === "rewrite" ? "Writing…" : "Rewrite"}
+          </Button>
+          <Button variant="outline" disabled={busy !== ""} onClick={() => scheduleNow([d.id])}>
+            {busy === "schedule" ? "Scheduling…" : "Schedule this"}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={busy !== ""}
+            onClick={() => scheduleNow(Object.values(drafts).map((x) => x.id))}
+          >
+            Schedule all
           </Button>
           <Button className="ml-auto" disabled={busy !== ""} onClick={send}>
             {busy === "send" ? "Sending…" : "Send me a test"}

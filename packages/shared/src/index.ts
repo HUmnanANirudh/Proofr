@@ -7,3 +7,4 @@ export * from "./compose";
 export * from "./outreach";
 export * from "./service";
 export * from "./mail";
+export * from "./schedule";

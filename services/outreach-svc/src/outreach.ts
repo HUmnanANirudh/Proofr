@@ -2,25 +2,26 @@ import { companies, createDb, drafts, emails, outreachEvents, people } from "@co
 import { STATUSES, type BoardCard, type SendResult, type Status } from "@coldmail/shared";
 import { desc, eq } from "drizzle-orm";
 import { sendMail } from "./mail";
+import { cancelQueued } from "./scheduler";
 import { isSafeMode, resolveRecipient } from "./safe";
 
 let cached: ReturnType<typeof createDb>["db"] | undefined;
-const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
+export const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
 
-export async function sendDraft(draftId: number): Promise<SendResult | null> {
+/** The one send path: SAFE_MODE resolution, mail, and the tracker event. Manual and scheduled sends both use it. */
+export async function deliver(
+  personId: number,
+  msg: { subject: string; body: string },
+  draftId: number | null,
+): Promise<SendResult> {
   const db = getDb();
-  const [row] = await db
-    .select({ d: drafts, p: people })
-    .from(drafts)
-    .innerJoin(people, eq(drafts.personId, people.id))
-    .where(eq(drafts.id, draftId));
-  if (!row) return null;
   const [best] = await db
     .select({ address: emails.address })
     .from(emails)
-    .where(eq(emails.personId, row.p.id))
+    .where(eq(emails.personId, personId))
     .orderBy(desc(emails.confidence))
     .limit(1);
+  const [p] = await db.select({ name: people.name }).from(people).where(eq(people.id, personId));
 
   const safeMode = isSafeMode();
   const to = resolveRecipient({
@@ -28,12 +29,14 @@ export async function sendDraft(draftId: number): Promise<SendResult | null> {
     testRecipient: process.env.TEST_RECIPIENT || undefined,
     founderAddress: best?.address,
   });
-  const banner = safeMode ? `[SAFE MODE: this would have gone to ${row.p.name}]\n\n` : "";
-  const { previewUrl } = await sendMail({ to, subject: row.d.subject, text: banner + row.d.body });
+  const banner = safeMode
+    ? `[SAFE MODE: this would have gone to ${p?.name ?? "a founder"}]\n\n`
+    : "";
+  const { previewUrl } = await sendMail({ to, subject: msg.subject, text: banner + msg.body });
 
-  const prev = await latestEvent(row.p.id);
+  const prev = await latestEvent(personId);
   await db.insert(outreachEvents).values({
-    personId: row.p.id,
+    personId,
     draftId,
     type: "send",
     status: "sent",
@@ -43,7 +46,12 @@ export async function sendDraft(draftId: number): Promise<SendResult | null> {
   return { status: "sent", deliveredTo: to, safeMode, ...(previewUrl && { previewUrl }) };
 }
 
-const latestEvent = async (personId: number) =>
+export async function sendDraft(draftId: number): Promise<SendResult | null> {
+  const [d] = await getDb().select().from(drafts).where(eq(drafts.id, draftId));
+  return d ? deliver(d.personId, d, d.id) : null;
+}
+
+export const latestEvent = async (personId: number) =>
   (
     await getDb()
       .select()
@@ -102,6 +110,7 @@ export async function patchCard(
     .innerJoin(companies, eq(people.companyId, companies.id))
     .where(eq(people.id, personId));
   if (!row) return null;
+  if (patch.status === "replied") await cancelQueued(personId); // a reply ends the follow-ups
   const prev = await latestEvent(personId);
   const [e] = await db
     .insert(outreachEvents)

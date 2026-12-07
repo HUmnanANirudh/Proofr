@@ -2,7 +2,7 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0–S7, S9–S12 built · **Next:** S13 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
+**Now:** S0–S7, S9–S13 built · **Next:** S14 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
 
 ## Stages
 
@@ -17,7 +17,7 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [ ] S8 Deploy
 - [x] S11 Python scraper-svc (replaces S3 if S3 isn't done)
 - [x] S12 Mail editor + templates + deliverability check
-- [ ] S13 Scheduler + dispatcher
+- [x] S13 Scheduler + dispatcher
 - [ ] S14 Resume library
 - [ ] S15 Admin panel
 - [ ] S16 Database explorer + lists
@@ -56,3 +56,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### S11 — 2026-12-07 · built: `services/scraper-svc` (Python 3.12, uv, ruff, pytest): robots.txt-first polite crawler, founder/email extraction, pattern inference, MX + RCPT-probe verifier with catch-all detection, FastAPI (`/jobs`, `/jobs/:id`, `/health`) and Typer CLI (`crawl`, `verify`, `ingest-yc`, `report`, `serve`); `scrape_jobs` + `scrape_results` staging tables (migration 0001, applied to Neon); 14 tests; D-031, D-032. Real run: 30 domains (`data/domains.txt`), 25 robots.txt read, 38 founders staged; SMTP verify: 11 valid, 15 catch-all, 0 invalid, 12 unknown; `data/email_report.md` regenerated · skipped: LLM cleanup of extracted names (optional); crawler only finds founders where company sites list them (21 of 30 domains yielded results); staging is not yet read by the admin panel (S15); stale `embedding` column still in schema (D-026) · risks: probing from a home IP can hurt its reputation, keep volumes low; `pnpm typecheck`/`test` now need `uv` installed · next: S12 mail editor
 
 ### S12 — 2026-12-07 · built: merge tags (`{{first_name}}`, `{{company}}`, `{{shared_fact}}`, `{{my_name}}`) with live preview; rule-based deliverability check (8 rules, score /100) in `packages/shared/mail.ts`; templates table (migration 0002) + `/templates` routes in compose-svc; template bar (use/save/duplicate/delete); 3 s autosave with flush on switching person; tags filled in for good on send; 3 new tests · skipped: TipTap and bold/link formatting (D-033); attachment rule has no input until S14; deliverability is advisory and doesn't block sending · risks: autosave keeps raw tags, so an unsent draft reloads with `{{tags}}`; the UI was checked over HTTP (templates API, review page renders) but not clicked through in a browser · next: S13 scheduler
+
+### S13 — 2026-12-07 · built: slot planner in `packages/shared` (weekday filter, recipient-local window, daily cap, random 3-8 min gap, DST-safe; 8 tests); `send_jobs` + `sending_settings` (migration 0003); outreach-svc `/outreach/schedule` (create, list, cancel), `/outreach/settings`, `/outreach/dispatch` (CRON_SECRET, `FOR UPDATE SKIP LOCKED`, retries, reply stop rule) on the same `deliver()` path as manual sends (5 tests incl. SAFE_MODE); Schedule page (settings, queue, Send due now), Schedule this / Schedule all in Drafts, `pnpm dispatch:watch`; D-034 · skipped: exact-time picker in the UI (the API accepts `at`); resume path is stored but unused until S14; pg_cron (cut line 5) · risks: you must set `CRON_SECRET` and `TEST_RECIPIENT` in `.env` (dispatch fails closed without them); jobs stuck in `sending` after a crash are not reclaimed; live check used Ethereal with a throwaway recipient and the test rows were deleted · next: S14 resume library

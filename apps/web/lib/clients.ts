@@ -5,6 +5,8 @@ import {
   PersonDetailSchema,
   PersonListItemSchema,
   RankedPersonSchema,
+  SendJobSchema,
+  SettingsSchema,
   TemplateSchema,
   UserProfileSchema,
   type BoardCard,
@@ -12,6 +14,8 @@ import {
   type PersonDetail,
   type PersonListItem,
   type RankedPerson,
+  type SendJob,
+  type Settings,
   type Template,
   type UserProfile,
 } from "@coldmail/shared";
@@ -67,3 +71,8 @@ export async function getProfile(): Promise<UserProfile> {
     }; // no profile yet is fine here
   }
 }
+
+export const getJobs = (): Promise<SendJob[]> =>
+  call("outreach", "/outreach/schedule", z.array(SendJobSchema));
+export const getSettings = async (): Promise<Settings> =>
+  SettingsSchema.parse(await call("outreach", "/outreach/settings", z.unknown()));

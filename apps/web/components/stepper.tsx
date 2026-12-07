@@ -8,10 +8,11 @@ const STEPS = [
   { href: "/onboarding", title: "About you" },
   { href: "/people", title: "People" },
   { href: "/review", title: "Drafts" },
+  { href: "/schedule", title: "Schedule" },
   { href: "/tracker", title: "Conversations" },
 ] as const;
 
-/** The one navigation: the four steps of the flow, in order. */
+/** The one navigation: the five steps of the flow, in order. */
 export function Stepper() {
   const pathname = usePathname();
   const current = STEPS.findIndex((s) => pathname.startsWith(s.href));
