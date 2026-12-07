@@ -17,26 +17,20 @@ export function Stepper() {
   const pathname = usePathname();
   const current = STEPS.findIndex((s) => pathname.startsWith(s.href));
   return (
-    <nav aria-label="Steps" className="-mx-1 overflow-x-auto">
-      <ol className="flex min-w-max items-center gap-1 px-1">
+    <nav aria-label="Steps">
+      <ol className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
         {STEPS.map((s, i) => (
           <li key={s.href}>
             <Link
               href={s.href}
               aria-current={i === current ? "step" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors duration-150 hover:bg-foreground/5",
-                i === current ? "bg-primary-soft font-medium text-primary" : "text-muted",
+                "inline-block border-b-2 py-1 transition-colors duration-200",
+                i === current
+                  ? "border-accent font-semibold text-primary"
+                  : "border-transparent text-muted hover:border-border hover:text-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "tabular flex size-5 items-center justify-center rounded-full text-xs",
-                  i === current ? "bg-primary text-primary-foreground" : "bg-foreground/10",
-                )}
-              >
-                {i + 1}
-              </span>
               {s.title}
             </Link>
           </li>

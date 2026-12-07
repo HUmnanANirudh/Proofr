@@ -9,7 +9,7 @@ const COLUMNS = ["Name", "Company", "Why you two", "Match", "Email"];
 
 export function PeopleTable({ rows, params }: { rows: RankedPerson[]; params: Params }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+    <div className="overflow-x-auto rounded-lg bg-surface">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-border text-xs text-muted">
           <tr>
@@ -27,7 +27,7 @@ export function PeopleTable({ rows, params }: { rows: RankedPerson[]; params: Pa
           {rows.map((p) => (
             <tr
               key={p.id}
-              className="border-b border-border last:border-0 hover:bg-foreground/[0.03]"
+              className="border-b border-border last:border-0 transition-colors duration-150 hover:bg-surface"
             >
               <td className="px-4 py-3 align-top">
                 <SelectBox id={p.id} label={`Choose ${p.name}`} />

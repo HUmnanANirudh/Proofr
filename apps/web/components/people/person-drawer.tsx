@@ -55,7 +55,7 @@ export async function PersonDrawer({ id, closeHref }: { id: number; closeHref: s
         {p.bio ? <p className="text-pretty text-sm leading-relaxed">{p.bio}</p> : <Empty />}
       </Section>
       <Section title="Their company">
-        <div className="rounded-xl border border-border p-4 text-sm">
+        <div className="rounded-lg bg-surface p-4 text-sm">
           <p className="font-medium">{p.company.name}</p>
           <p className="mt-0.5 text-muted">{p.company.oneLiner ?? "No description yet"}</p>
           <p className="mt-2 text-muted">

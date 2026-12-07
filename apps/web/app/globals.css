@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --surface: #ffffff;
-  --foreground: #2b2723;
-  --muted: #6b635b;
-  --border: #e6dfd4;
-  --primary: #2c6b5d;
+  --background: #ffffff;
+  --surface: #f6f5f5; /* tint panels */
+  --foreground: #1a1a1a;
+  --muted: #534a39;
+  --border: #e1e1e1;
+  --primary: #3b2c20; /* espresso: buttons, headings, links */
   --primary-foreground: #ffffff;
-  --primary-soft: #e3efe9;
+  --primary-soft: #ece8e4;
+  --accent: #d05d38; /* vermilion: fields and marks */
+  --accent-text: #b75131; /* the same hue, dark enough for text */
   --warn: #7a4b00;
   --warn-soft: #fcefd2;
   --danger: #a1382a;
   --danger-soft: #fbe8e4;
-  --success: #276637;
-  --success-soft: #e1f0e4;
+  --success: #4c5a2a;
+  --success-soft: #e9edd9;
 }
 
 @theme inline {
@@ -26,13 +28,16 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-hedvig), ui-serif, Georgia, serif;
 }
 
 body {
@@ -60,13 +65,65 @@ select {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+html {
+  scrollbar-color: var(--border) transparent;
+}
 dialog::backdrop {
-  background: rgb(43 39 35 / 0.35);
+  background: rgb(59 44 32 / 0.35);
+  transition: opacity 200ms ease-out;
+}
+/* The drawer slides in from its edge; closing is instant. */
+dialog[open] {
+  transition:
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms ease-out;
+}
+@starting-style {
+  dialog[open] {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Small arrivals: a chip being added, a draft being switched to. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+.pop-in {
+  animation: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fade-in {
+  animation: fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    transform: none;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The one moment on the landing page: the letter slides out of its envelope. */
+@keyframes letter-out {
+  from {
+    transform: translateY(5rem);
+  }
+}
+.letter-out {
+  animation: letter-out 1100ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards;
 }

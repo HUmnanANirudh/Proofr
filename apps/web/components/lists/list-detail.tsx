@@ -34,7 +34,7 @@ export function ListDetailView({ detail }: { detail: ListDetail }) {
           Drafts are written for the first {MAX_BATCH} founders at a time.
         </p>
       )}
-      <ul className="divide-y divide-border rounded-xl border border-border bg-surface text-sm">
+      <ul className="divide-y divide-border rounded-lg bg-surface text-sm">
         {detail.members.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">

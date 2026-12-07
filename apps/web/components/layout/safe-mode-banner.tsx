@@ -6,7 +6,7 @@ export function SafeModeBanner() {
   return (
     <div
       role="status"
-      className="flex items-center justify-center gap-2 bg-warn-soft px-4 py-2 text-center text-sm text-warn"
+      className="flex items-center justify-center gap-2 bg-primary px-4 py-2 text-center text-sm text-primary-foreground"
     >
       <ShieldCheck className="size-4 shrink-0" />
       <span>

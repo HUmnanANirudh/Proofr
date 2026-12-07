@@ -9,7 +9,7 @@ export function ChipField({
   label,
   values,
   onChange,
-  hint = "Type, then press Enter to add",
+  hint,
 }: {
   label: string;
   values: string[];
@@ -40,13 +40,13 @@ export function ChipField({
       {values.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {values.map((v) => (
-            <li key={v}>
+            <li key={v} className="pop-in">
               <Chip className="inline-flex items-center gap-1 py-1 pl-3 pr-1.5">
                 {v}
                 <button
                   aria-label={`Remove ${v}`}
                   onClick={() => onChange(values.filter((x) => x !== v))}
-                  className="rounded-full p-0.5 hover:bg-foreground/10"
+                  className="rounded-full p-0.5 transition-colors hover:bg-foreground/10 active:scale-90"
                 >
                   <X className="size-3" />
                 </button>

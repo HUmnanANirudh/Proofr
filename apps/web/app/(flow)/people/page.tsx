@@ -25,10 +25,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
   const open = Number(params.person) || null;
   return (
     <>
-      <PageHeader title="People worth writing to">
-        Ranked by what you share with them: school, past employers, city and sector. Open a name to
-        see the full picture.
-      </PageHeader>
+      <PageHeader title="People worth writing to" />
       {everyone.length === 0 ? (
         <EmptyState title="We don't have anyone to show yet">
           Once founders are added to the database they'll appear here.

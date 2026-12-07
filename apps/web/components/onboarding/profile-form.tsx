@@ -50,11 +50,12 @@ export function ProfileForm({ initial }: { initial: UserProfile }) {
         />
       </section>
 
-      <aside className="space-y-5 rounded-xl border border-border bg-surface p-6 lg:self-start">
+      <aside className="space-y-5 rounded-lg bg-surface p-6 lg:self-start">
         <div>
           <h2 className="text-lg font-semibold">What we picked up</h2>
           <p className="mt-1 text-sm text-muted">
-            Upload a CV and we&apos;ll fill this in, or type it yourself. Everything stays editable.
+            Upload a CV and we&apos;ll fill this in, or type it yourself. In a list, press Enter to
+            add an item.
           </p>
         </div>
         <Field label="Your name">

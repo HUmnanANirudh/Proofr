@@ -16,7 +16,7 @@ export function QueueList({ jobs, timezone }: { jobs: SendJob[]; timezone: strin
       timeStyle: "short",
     });
   return (
-    <ul className="divide-y divide-border rounded-xl border border-border bg-surface text-sm">
+    <ul className="divide-y divide-border rounded-lg bg-surface text-sm">
       {jobs.map((j) => (
         <li key={j.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">

@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-6 max-w-2xl space-y-1.5">
-      <h1 className="text-balance text-3xl font-semibold tracking-tight">{title}</h1>
+    <header className="mb-8 max-w-2xl space-y-2">
+      <h1 className="text-balance font-display text-4xl leading-tight tracking-tight">{title}</h1>
       {children && <p className="text-pretty text-muted">{children}</p>}
     </header>
   );
@@ -23,13 +23,13 @@ export function EmptyState({
   cta?: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
+    <div className="rounded-lg bg-surface px-6 py-12 text-center">
       <p className="font-medium">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</p>
       {href && cta && (
         <Link
           href={href}
-          className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="mt-4 inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-foreground"
         >
           {cta}
         </Link>
@@ -50,7 +50,7 @@ export const Chip = ({
   <span
     className={cn(
       "inline-block rounded-full px-2.5 py-0.5 text-xs",
-      tone === "accent" ? "bg-primary-soft text-primary" : "bg-foreground/5",
+      tone === "accent" ? "bg-primary-soft text-primary" : "bg-surface text-muted",
       className,
     )}
   >

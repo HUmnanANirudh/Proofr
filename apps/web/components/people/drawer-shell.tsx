@@ -29,7 +29,7 @@ export function DrawerShell({
         <button
           aria-label="Close"
           onClick={() => ref.current?.close()}
-          className="float-right rounded-lg p-2 hover:bg-foreground/5"
+          className="float-right rounded-lg p-2 transition-colors hover:bg-foreground/10 active:scale-90"
         >
           <X className="size-4" />
         </button>

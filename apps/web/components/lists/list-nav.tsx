@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function ListNav({ lists, openId }: { lists: List[]; openId?: number }) {
   return (
-    <ul className="divide-y divide-border self-start rounded-xl border border-border bg-surface text-sm">
+    <ul className="divide-y divide-border self-start rounded-lg bg-surface text-sm">
       {lists.map((l) => (
         <li key={l.id}>
           <Link

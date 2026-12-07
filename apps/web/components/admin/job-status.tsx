@@ -10,7 +10,7 @@ export type Job = z.infer<typeof JobStatusSchema>;
 
 export function JobStatus({ job }: { job: Job }) {
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-surface p-4 text-sm">
+    <div className="space-y-2 rounded-lg bg-surface p-4 text-sm">
       <div className="flex items-center gap-3">
         <span className="font-medium">{job.status}</span>
         <progress className="h-2 flex-1" max={100} value={job.progress} aria-label="Progress" />

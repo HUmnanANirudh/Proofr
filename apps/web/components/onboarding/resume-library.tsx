@@ -17,7 +17,7 @@ export function ResumeLibrary({ resumes }: { resumes: Resume[] }) {
       {resumes.length === 0 ? (
         <EmptyState title="No resumes yet">Reading your CV above adds it here too.</EmptyState>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border bg-surface text-sm">
+        <ul className="divide-y divide-border rounded-lg bg-surface text-sm">
           {resumes.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="min-w-0 flex-1 truncate font-medium">{r.label}</span>

@@ -10,7 +10,14 @@ export const WEIGHTS = {
   title: 5,
 } as const;
 export type ReasonKind = keyof typeof WEIGHTS;
-export type Reason = { kind: ReasonKind; label: string; weight: number };
+/** `label` is for the user ("Both IIT Delhi"); `fact` and `tag` are how the same fact reads to the founder in an email. */
+export type Reason = {
+  kind: ReasonKind;
+  label: string;
+  weight: number;
+  fact?: string;
+  tag?: string;
+};
 
 export type Candidate = {
   title: string | null;
@@ -44,32 +51,52 @@ export function scoreCandidate(
   p: Candidate,
 ): { score: number; reasons: Reason[] } {
   const reasons: Reason[] = [];
-  const add = (kind: ReasonKind, label: string) =>
-    reasons.push({ kind, label, weight: WEIGHTS[kind] });
+  const add = (kind: ReasonKind, label: string, fact?: string, tag?: string) =>
+    reasons.push({ kind, label, weight: WEIGHTS[kind], fact, tag });
 
   const school = p.education.find((e) => profile.education.some((m) => same(m.school, e.school)));
-  if (school) add("college", `Both ${school.school}`);
+  if (school)
+    add(
+      "college",
+      `Both ${school.school}`,
+      `we both went to ${school.school}`,
+      `Fellow ${school.school} alum`,
+    );
 
   const employer = p.pastCompanies.find((c) =>
     profile.companies.some((m) => norm(m.name) === norm(c.name)),
   );
-  if (employer) add("employer", `Ex-${employer.name} like you`);
+  if (employer)
+    add(
+      "employer",
+      `Ex-${employer.name} like you`,
+      `we have both worked at ${employer.name}`,
+      `Fellow ${employer.name} alum`,
+    );
 
   const blurb = norm(`${p.company.sector ?? ""} ${p.company.oneLiner ?? ""}`);
   const wanted = [...profile.sectors, ...profile.interests].find(
     (t) => norm(t).length >= 3 && blurb.includes(norm(t)),
   );
-  if (wanted) add("sector", `${p.company.sector ?? wanted}, which you said you want`);
+  if (wanted) {
+    const sector = p.company.sector ?? wanted;
+    add(
+      "sector",
+      `${sector}, which you said you want`,
+      `I am interested in ${sector.toLowerCase()}`,
+      sector,
+    );
+  }
 
   const skill = profile.skills.find(
     (s) => norm(s).length >= 2 && ` ${blurb} `.includes(` ${norm(s)} `),
   );
-  if (skill) add("skills", `Your ${skill} skills fit ${p.company.name}`);
+  if (skill) add("skills", `Your ${skill} skills fit ${p.company.name}`, `I work with ${skill}`);
 
   const city = [profile.city, profile.hometown].find(
     (c) => c && [p.company.city, p.location].some((x) => x && same(c, x)),
   );
-  if (city) add("city", `Both in ${city}`);
+  if (city) add("city", `Both in ${city}`, `we are both in ${city}`, `Both in ${city}`);
 
   if (p.company.isHiring) add("hiring", `${p.company.name} is hiring`);
   if (/founder|\bceo\b|\bcto\b|\bcoo\b|chief/i.test(p.title ?? ""))

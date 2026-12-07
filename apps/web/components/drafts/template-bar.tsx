@@ -51,37 +51,44 @@ export function TemplateBar({
   };
 
   return (
-    <fieldset className="space-y-2 rounded-xl border border-border bg-surface p-3">
-      <legend className="px-1 text-sm font-semibold">Templates</legend>
-      <div className="flex flex-wrap items-center gap-2">
-        <Select aria-label="Template" value={picked} onChange={(e) => setPicked(e.target.value)}>
-          <option value="">{templates.length ? "Choose a template" : "No templates yet"}</option>
-          {templates.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </Select>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!chosen}
-          onClick={() => chosen && onUse(chosen)}
-        >
-          Use
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!chosen}
-          onClick={() => chosen && add(`${chosen.name} copy`, chosen)}
-        >
-          Duplicate
-        </Button>
-        <Button size="sm" variant="ghost" disabled={!chosen} onClick={remove}>
-          Delete
-        </Button>
-      </div>
+    <details className="rounded-lg bg-surface p-3 [&>*:not(summary)]:mt-3">
+      <summary className="cursor-pointer text-sm font-semibold">
+        Templates
+        {templates.length > 0 && (
+          <span className="font-normal text-muted"> ({templates.length})</span>
+        )}
+      </summary>
+      {templates.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Select aria-label="Template" value={picked} onChange={(e) => setPicked(e.target.value)}>
+            <option value="">Choose a template</option>
+            {templates.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </Select>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!chosen}
+            onClick={() => chosen && onUse(chosen)}
+          >
+            Use
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!chosen}
+            onClick={() => chosen && add(`${chosen.name} copy`, chosen)}
+          >
+            Duplicate
+          </Button>
+          <Button size="sm" variant="ghost" disabled={!chosen} onClick={remove}>
+            Delete
+          </Button>
+        </div>
+      )}
       <form
         className="flex flex-wrap items-center gap-2"
         onSubmit={(e) => {
@@ -108,6 +115,6 @@ export function TemplateBar({
           {error}
         </p>
       )}
-    </fieldset>
+    </details>
   );
 }

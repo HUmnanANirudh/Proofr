@@ -21,7 +21,7 @@ export function TrackerCard({
     <article
       draggable
       onDragStart={(e) => e.dataTransfer.setData("text/plain", String(card.personId))}
-      className="cursor-grab space-y-2 rounded-lg border border-border bg-surface p-3 text-sm active:cursor-grabbing"
+      className="cursor-grab space-y-2 rounded-lg bg-surface p-3 text-sm active:cursor-grabbing"
     >
       <p className="font-medium">{card.name}</p>
       <p className="-mt-1.5 text-xs text-muted">{card.company}</p>

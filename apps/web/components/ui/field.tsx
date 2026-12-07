@@ -2,10 +2,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "block w-full rounded-lg border border-border bg-surface px-3 text-sm placeholder:text-muted/70";
+  "block w-full rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted/70";
 
 export const Input = ({ className, ...p }: React.InputHTMLAttributes<HTMLInputElement>) => (
-  <input className={cn(control, "h-10", className)} {...p} />
+  <input className={cn(control, "h-11", className)} {...p} />
 );
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
@@ -15,7 +15,7 @@ export const Textarea = React.forwardRef<
 ));
 Textarea.displayName = "Textarea";
 export const Select = ({ className, ...p }: React.SelectHTMLAttributes<HTMLSelectElement>) => (
-  <select className={cn(control, "h-10 w-auto", className)} {...p} />
+  <select className={cn(control, "h-11 w-auto", className)} {...p} />
 );
 
 /** A label wrapping its control, with an optional hint line. */
@@ -29,7 +29,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-1.5 text-sm font-medium">
+    <label className="block space-y-1.5 text-sm font-semibold">
       <span>{label}</span>
       {children}
       {hint && <span className="block text-xs font-normal text-muted">{hint}</span>}

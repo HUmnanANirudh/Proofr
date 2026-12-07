@@ -106,7 +106,7 @@ export function DraftsWorkspace({
 
   const edit = (patch: Partial<Draft>) => {
     setDirty(true);
-    setDrafts({ ...drafts, [person.id]: { ...d, ...patch } });
+    setDrafts({ ...drafts, [person.id]: { ...d, ...patch, edited: true } });
   };
   const put = (next: Draft) => setDrafts({ ...drafts, [person.id]: next });
   const run = async (name: Exclude<Busy, "">, fn: () => Promise<string>) => {
@@ -181,11 +181,12 @@ export function DraftsWorkspace({
     },
   };
 
+  const changed = filled.subject !== d.subject || filled.body !== d.body;
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
       <PeopleList people={people} drafts={drafts} activeId={activeId} onSelect={select} />
 
-      <section className="space-y-5">
+      <section key={person.id} className="fade-in min-w-0 space-y-5">
         <div>
           <h2 className="text-xl font-semibold">{person.name}</h2>
           <p className="text-sm text-muted">
@@ -194,30 +195,36 @@ export function DraftsWorkspace({
         </div>
 
         <DraftFields draft={d} resumes={resumes} bodyRef={bodyRef} onEdit={edit} />
-        <Preview {...filled} />
         <CheckPanel result={check} />
+        {changed && <Preview {...filled} />}
+
+        <div className="z-10 space-y-2 border-t border-border bg-background py-3 lg:sticky lg:bottom-0">
+          {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
+          <DraftActions
+            busy={busy}
+            tone={tone}
+            edited={d.edited}
+            draftCount={Object.keys(drafts).length}
+            onTone={setTone}
+            onSave={save}
+            onRewrite={rewrite}
+            onScheduleThis={() => scheduleNow([d.id])}
+            onScheduleAll={() => scheduleNow(Object.values(drafts).map((x) => x.id))}
+            onSend={send}
+          />
+          {autosave && (
+            <p className="text-xs text-muted" aria-live="polite">
+              {autosave}
+            </p>
+          )}
+        </div>
+
         <TemplateBar
           templates={templates}
           onTemplates={setTemplates}
           current={{ subject: d.subject, body: d.body }}
           onUse={(t) => edit({ subject: t.subject, body: t.body })}
         />
-        <DraftActions
-          busy={busy}
-          tone={tone}
-          onTone={setTone}
-          onSave={save}
-          onRewrite={rewrite}
-          onScheduleThis={() => scheduleNow([d.id])}
-          onScheduleAll={() => scheduleNow(Object.values(drafts).map((x) => x.id))}
-          onSend={send}
-        />
-        {autosave && (
-          <p className="text-xs text-muted" aria-live="polite">
-            {autosave}
-          </p>
-        )}
-        {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
         {footer}
       </section>
     </div>

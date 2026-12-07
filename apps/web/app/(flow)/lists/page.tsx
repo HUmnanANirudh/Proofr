@@ -10,10 +10,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Search
   const detail = openId ? await getList(openId).catch(() => null) : null;
   return (
     <>
-      <PageHeader title="Your lists">
-        Groups of founders you picked. Their email addresses show here, and you can draft emails for
-        a whole list.
-      </PageHeader>
+      <PageHeader title="Your lists" />
       {lists.length === 0 ? (
         <EmptyState title="No lists yet" href="/explore" cta="Explore the startups">
           Find founders on the Explore page and add them to a list.

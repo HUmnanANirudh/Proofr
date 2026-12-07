@@ -57,7 +57,7 @@ export function ListPanel() {
   const [name, setName] = useState("");
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface p-3 text-sm">
         <span className="font-medium">Add to</span>
         <Select
           aria-label="List"

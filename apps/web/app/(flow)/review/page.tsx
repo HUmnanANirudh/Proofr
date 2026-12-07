@@ -14,10 +14,7 @@ export default async function ReviewPage() {
   const withDrafts = people.filter((p) => drafts.some((d) => d.personId === p.id));
   return (
     <>
-      <PageHeader title="Your drafts">
-        Read each one, make it sound like you, then send yourself a test. In safe mode nothing ever
-        reaches a founder.
-      </PageHeader>
+      <PageHeader title="Your drafts" />
       {withDrafts.length === 0 ? (
         <EmptyState title="No drafts yet" href="/people" cta="Choose people to write to">
           Pick a few people and we'll write a first draft for each of them.

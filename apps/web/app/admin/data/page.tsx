@@ -17,9 +17,7 @@ export default async function DataPage({ searchParams }: { searchParams: SearchP
   const data = await browse(table, q, PAGE_SIZE, page * PAGE_SIZE);
   return (
     <>
-      <PageHeader title="Database">
-        Search the tables, fix a value in place, or export a table as CSV.
-      </PageHeader>
+      <PageHeader title="Database" />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           {(Object.keys(TABLES) as TableName[]).map((t) => (

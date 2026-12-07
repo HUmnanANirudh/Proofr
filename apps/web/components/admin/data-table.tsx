@@ -5,7 +5,7 @@ type Data = { columns: string[]; editable: string[]; rows: Record<string, unknow
 export function DataTable({ table, data }: { table: string; data: Data }) {
   const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+    <div className="overflow-x-auto rounded-lg bg-surface">
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-muted">
           <tr>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/admin/logout-button";
+import { Wordmark } from "@/components/layout/wordmark";
 
 export const dynamic = "force-dynamic";
 
@@ -12,15 +13,18 @@ const LINKS = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-8">
-          <span className="text-lg font-semibold tracking-tight">Coldmail admin</span>
+          <span className="flex items-baseline gap-2">
+            <Wordmark />
+            <span className="text-sm text-muted">admin</span>
+          </span>
           <nav aria-label="Admin" className="flex gap-1 text-sm">
             {LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                className="rounded-lg px-3 py-2 text-muted hover:bg-foreground/5 hover:text-foreground"
+                className="px-3 py-2 text-muted hover:text-foreground"
               >
                 {l.label}
               </Link>
@@ -34,7 +38,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-10 md:px-8">{children}</main>
     </>
   );
 }

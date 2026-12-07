@@ -25,7 +25,7 @@ export function DraftFields({
         <ul className="flex flex-wrap gap-2">
           {draft.factsUsed.map((f) => (
             <li key={f}>
-              <Chip>{f}</Chip>
+              <Chip className="first-letter:uppercase">{f}</Chip>
             </li>
           ))}
           {draft.factsUsed.length === 0 && (
@@ -45,7 +45,7 @@ export function DraftFields({
           rows={12}
           value={draft.body}
           onChange={(e) => onEdit({ body: e.target.value })}
-          className={cn(!fine && "border-warn/50")}
+          className={cn("field-sizing-content min-h-64", !fine && "border-warn/50")}
         />
       </Field>
 
@@ -54,7 +54,7 @@ export function DraftFields({
         hint={
           resumes.length === 0
             ? "Upload one on the About you page. Without it, nothing is attached."
-            : "Attachments on a first email raise spam risk. Choose none to offer it instead."
+            : "Nothing is attached by default: first emails with an attachment are more likely to be filtered. Pick a resume to attach one."
         }
       >
         <Select
@@ -62,8 +62,8 @@ export function DraftFields({
           onChange={(e) => onEdit({ resumeId: e.target.value || null })}
           disabled={resumes.length === 0}
         >
-          <option value="">Default{fallback ? ` (${fallback.label})` : ""}</option>
           <option value="none">No attachment</option>
+          <option value="">Default{fallback ? ` (${fallback.label})` : ""}</option>
           {resumes.map((r) => (
             <option key={r.id} value={r.id}>
               {r.label}

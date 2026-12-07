@@ -16,7 +16,7 @@ export function ReviewQueue({ rows }: { rows: Row[] }) {
     <ReviewProvider>
       <div className="space-y-4">
         <ReviewBar allIds={rows.map((r) => r.id)} />
-        <ul className="divide-y divide-border rounded-xl border border-border bg-surface text-sm">
+        <ul className="divide-y divide-border rounded-lg bg-surface text-sm">
           {rows.map((r) => (
             <li key={r.id} className="flex items-start gap-3 px-4 py-3">
               <SelectBox id={r.id} label={`Select ${r.personName ?? r.email}`} />

@@ -17,10 +17,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
   const page = Number(params.page) || 0;
   return (
     <>
-      <PageHeader title="Explore the startups">
-        Browse every founder in the database. Add the ones you like to a list, then write to the
-        whole list at once.
-      </PageHeader>
+      <PageHeader title="Explore the startups" />
       <ListTargetProvider lists={lists}>
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">

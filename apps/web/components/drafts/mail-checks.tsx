@@ -7,7 +7,7 @@ export function Preview({ subject, body }: Content) {
   return (
     <div className="space-y-1.5">
       <h3 className="text-sm font-semibold">Preview with real values</h3>
-      <div className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+      <div className="rounded-lg bg-surface px-4 py-3 text-sm">
         <p className="font-medium">{subject}</p>
         <p className="mt-2 whitespace-pre-wrap leading-relaxed">{body}</p>
       </div>
@@ -23,7 +23,7 @@ export function CheckPanel({ result }: { result: Deliverability }) {
       <h3 className="text-sm font-semibold">
         Deliverability <span className={cn("tabular-nums", tone)}>{result.score}/100</span>
       </h3>
-      <ul className="space-y-1 text-sm">
+      <ul className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
         {result.checks.map((c) => (
           <li key={c.id} className={c.ok ? "text-muted" : "text-foreground"}>
             <span aria-hidden>{c.ok ? "✓ " : "✗ "}</span>

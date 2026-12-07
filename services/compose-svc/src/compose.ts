@@ -27,17 +27,20 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
 
   const { reasons } = scoreCandidate(profile, { ...row.p, company: row.c });
   // Shared facts only: signals that describe both of you, never the hiring/title ones.
-  const shared = reasons
-    .filter((r) => ["college", "employer", "city", "sector", "skills"].includes(r.kind))
-    .map((r) => r.label);
-  const factsUsed = [...shared, ...(row.c.oneLiner ? [`${row.c.name}: ${row.c.oneLiner}`] : [])];
+  const shared = reasons.filter((r) =>
+    ["college", "employer", "city", "sector", "skills"].includes(r.kind),
+  );
+  const facts = shared.flatMap((r) => (r.fact ? [r.fact] : []));
+  // The chips show exactly what the email says, so what you see is what the founder reads.
+  const factsUsed = [...facts, ...(row.c.oneLiner ? [`${row.c.name}: ${row.c.oneLiner}`] : [])];
   const input = {
     firstName: row.p.name.split(" ")[0] ?? row.p.name,
     company: row.c.name,
     oneLiner: row.c.oneLiner,
     me: profile.name || "a student",
     role: profile.targetRoles[0],
-    facts: shared,
+    facts,
+    tag: shared.find((r) => r.tag)?.tag,
   };
 
   const out = templateDraft(input, tone);
@@ -48,13 +51,17 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
     .from(drafts)
     .where(eq(drafts.personId, personId))
     .limit(1);
+  // A first email carries no attachment unless the user picks one (the draft offers to send a CV instead).
   const [saved2] = existing
     ? await db
         .update(drafts)
         .set({ ...values, createdAt: new Date() })
         .where(eq(drafts.id, existing.id))
         .returning()
-    : await db.insert(drafts).values(values).returning();
+    : await db
+        .insert(drafts)
+        .values({ ...values, resumeId: "none" })
+        .returning();
   return saved2 ? toDraft(saved2) : null;
 }
 
