@@ -28,7 +28,15 @@ vi.mock("@proofr/storage", () => ({
 
 const { authorised, dispatch } = await import("./scheduler");
 
-const job = { id: 1, person_id: 7, draft_id: 3, subject: "Hi", body: "Body", attempts: 1 };
+const job = {
+  id: 1,
+  user_id: 1,
+  person_id: 7,
+  draft_id: 3,
+  subject: "Hi",
+  body: "Body",
+  attempts: 1,
+};
 // Awaits in order: claim, replied check, best email, person, latest event, insert event, update job.
 const happy = () =>
   queue.push([job], [], [{ address: "founder@real.com" }], [{ name: "Asha" }], [], [], []);
