@@ -2,7 +2,7 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0–S7, S9–S14 built · **Next:** S15 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
+**Now:** S0–S7, S9–S16 built · **Next:** S8 deploy (needs you), then the demo video · **Live URL:** — · **Repo:** —
 
 ## Stages
 
@@ -19,8 +19,8 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [x] S12 Mail editor + templates + deliverability check
 - [x] S13 Scheduler + dispatcher
 - [x] S14 Resume library
-- [ ] S15 Admin panel
-- [ ] S16 Database explorer + lists
+- [x] S15 Admin panel
+- [x] S16 Database explorer + lists
 - [x] S9 UI polish (after building stops at 15:30)
 - [x] S10 Methodology, video, README
 
@@ -60,3 +60,9 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### S13 — 2026-12-07 · built: slot planner in `packages/shared` (weekday filter, recipient-local window, daily cap, random 3-8 min gap, DST-safe; 8 tests); `send_jobs` + `sending_settings` (migration 0003); outreach-svc `/outreach/schedule` (create, list, cancel), `/outreach/settings`, `/outreach/dispatch` (CRON_SECRET, `FOR UPDATE SKIP LOCKED`, retries, reply stop rule) on the same `deliver()` path as manual sends (5 tests incl. SAFE_MODE); Schedule page (settings, queue, Send due now), Schedule this / Schedule all in Drafts, `pnpm dispatch:watch`; D-034 · skipped: exact-time picker in the UI (the API accepts `at`); resume path is stored but unused until S14; pg_cron (cut line 5) · risks: you must set `CRON_SECRET` and `TEST_RECIPIENT` in `.env` (dispatch fails closed without them); jobs stuck in `sending` after a crash are not reclaimed; live check used Ethereal with a throwaway recipient and the test rows were deleted · next: S14 resume library
 
 ### S14 — 2026-12-07 · built: `packages/storage` (put/get/list/delete over `STORAGE_DIR`, path-escape guard) and a resume library on top (several PDFs, labels, default, duplicate and non-PDF rejection, serialised index writes; 6 tests); profile-svc `/resumes` (list, upload, make default, delete) and the onboarding CV joins the library; `drafts.resume_id` (migration 0004) with a resume picker in the editor feeding the deliverability attachment check; the PDF is attached on manual and scheduled sends (copied into `send_jobs.resume_path`); Your resumes section on About you; 2 dispatch tests; D-035 · skipped: hosted share link (D-021, needs public file serving); drafts are still in Postgres, not local files (D-025 says local, unchanged since S6) · risks: `storage/` must exist on the machine that sends (local app only); deleting a resume that a queued job uses makes that job fail with a clear error; checked over HTTP, not clicked through in a browser · next: S15 admin panel
+
+### S15 — 2026-12-07 · built: admin panel at `/admin` behind `proxy.ts` (HMAC-signed httpOnly 12 h cookie from `ADMIN_PASSWORD`, closed while unset): jobs panel that starts ingest/crawl/verify on the scraper through an admin-only proxy, polls every 2 s and shows "Scraper offline" when it is down; review queue (approve into `people`/`emails`, reject, source link on every row, rows with no matching company are skipped with a reason); database browser (search, paging, whitelisted inline edit, CSV export with formula quoting); stats (counts, % verified, status and provider tables); 4 unit tests (auth, CSV); verified live with a throwaway staging row (cleaned up) · skipped: row delete and bulk edit; Auth.js (D-018) · risks: the admin edits the real database, so keep `ADMIN_PASSWORD` strong; `ADMIN_PASSWORD` must be set in `.env` before the panel works · next: S16
+
+### S16 — 2026-12-07 · built: `lists` and `list_members` (migration 0005); match-svc `/explore` (search, sector/stage/city/hiring filters, paging, facets) and `/lists` CRUD; Explore and Lists pages (add to a list, create lists, remove, delete, Draft emails for this list, capped at 20); explorer shows only the email status badge and addresses appear on a list; 2 unit tests; `apps/web/e2e/phase2.e2e.ts` (7 HTTP tests: explore, lists, templates, settings, dispatch 403, admin gate, screens) · skipped: sharing lists, list-level scheduling · risks: explore filters in memory (fine for hundreds of founders); `next build` warns that the storage package's dynamic file access widens file tracing, which matters only for a hosted deploy · next: deploy (S8)
+
+### CI — 2026-12-07 · fixed: CI had no `uv` (scraper-svc checks exited 127) and my unanchored `storage/` ignore rule had kept `packages/storage` out of git; the workflow now installs uv and syncs the Python env, the ignore rule is `/storage/`

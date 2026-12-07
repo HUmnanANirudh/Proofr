@@ -28,10 +28,12 @@ coldmail/
 │  ├─ profile-svc/            CV parse + fact extraction          :4001
 │  ├─ match-svc/              ranking + reasons + people/company  :4002
 │  ├─ compose-svc/            email drafting (LLM + template)     :4003
-│  └─ outreach-svc/           safe-mode send + tracking           :4004
+│  ├─ outreach-svc/           safe-mode send, scheduler, tracking :4004
+│  └─ scraper-svc/            Python: crawl + verify, staging only :4005 (local)
 ├─ packages/
 │  ├─ shared/                 zod schemas = API contracts, shared types
 │  ├─ db/                     Drizzle schema, migrations, client
+│  ├─ storage/                local files: resume library (STORAGE_DIR)
 │  ├─ llm/                    provider switch: groq | ollama | template
 │  └─ config/                 eslint, tsconfig
 ├─ tools/
@@ -146,3 +148,17 @@ MAIL_TRANSPORT=ethereal          # ethereal | gmail
 GMAIL_USER=
 GMAIL_APP_PASSWORD=
 ```
+
+## Added in Phase 2
+
+| Service | Endpoints |
+|---|---|
+| profile-svc | `GET/POST /resumes`, `PUT /resumes/:id/default`, `DELETE /resumes/:id` |
+| match-svc | `GET /explore?q&sector&stage&city&hiring&page`, `GET/POST /lists`, `GET/DELETE /lists/:id`, `POST /lists/:id/members`, `DELETE /lists/:id/members/:personId` |
+| compose-svc | `GET/POST /templates`, `DELETE /templates/:id`; drafts also carry `resumeId` |
+| outreach-svc | `GET/PUT /outreach/settings`, `GET/POST /outreach/schedule`, `DELETE /outreach/schedule/:id`, `POST /outreach/dispatch` (`x-cron-secret`) |
+| scraper-svc | `POST /jobs`, `GET /jobs/:id`, `GET /health` |
+| web (admin, cookie-gated by `proxy.ts`) | `/admin`, `/admin/review`, `/admin/data`; `/api/admin/{login,logout,review,data/:table,scraper/*}`; `/api/dispatch` ("Send due now") |
+
+New tables: `scrape_jobs`, `scrape_results` (staging), `templates`, `send_jobs`, `sending_settings`, `lists`, `list_members`; `drafts.resume_id`.
+New env vars: `CRON_SECRET`, `ADMIN_PASSWORD`, `SCRAPER_SVC_URL`, `STORAGE_DIR`.

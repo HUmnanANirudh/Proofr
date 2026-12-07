@@ -154,3 +154,11 @@ profile-svc serves `/resumes`, and the CV read at onboarding is added too (a rep
 A draft's `resume_id` is null (the default), `"none"` or a resume id. Scheduling copies the file key into
 `send_jobs.resume_path` (D-025); a missing file fails the send visibly rather than sending without it. The PDF is
 attached as `Resume.pdf` (D-021). PLAN.md's "signed link" is replaced by this, since files are local.
+
+
+**D-036 — Admin data operations live in the web app; explorer and lists in match-svc** · DECIDED (Mon 7 Dec)
+The admin panel's queries (stats, review approve/reject, table browser, CSV) are server-only code in `apps/web/lib/admin`
+using `packages/db`, behind a `proxy.ts` cookie gate (HMAC-signed, 12 h, fails closed with no `ADMIN_PASSWORD`). Inline edits
+are limited to a column whitelist, and CSV cells that start with `= + - @` are quoted. Approving a founder needs a company with
+the same domain; otherwise the row is skipped with a reason. The user-side explorer and lists are in match-svc, which already
+owns the people read model; explore filters in memory because the pool is a few hundred rows (revisit past a few thousand).
