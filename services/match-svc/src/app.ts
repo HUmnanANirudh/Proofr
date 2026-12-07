@@ -1,3 +1,4 @@
+import { userScope } from "@proofr/db";
 import {
   createService,
   parseBody,
@@ -12,6 +13,7 @@ import { getPerson, listPeople } from "./people";
 import { rank } from "./rank";
 
 export const app = createService("match");
+app.use("*", userScope);
 
 app.get("/people", async (c) => c.json(await listPeople()));
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoutButton } from "@/components/admin/logout-button";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { Wordmark } from "@/components/layout/wordmark";
 
 export const dynamic = "force-dynamic";

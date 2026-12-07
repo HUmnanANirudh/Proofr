@@ -9,6 +9,7 @@
     "test": "turbo run test",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "create-admin": "pnpm --filter @proofr/db create-admin",
     "dispatch:watch": "node --env-file=.env tools/dispatch-watch.mjs"
   },
   "devDependencies": {

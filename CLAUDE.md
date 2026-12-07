@@ -9,6 +9,7 @@ Read `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` first. Changing the stack me
 - **No scraping against terms.** No LinkedIn. Check robots.txt before any automated fetch. Store a `source_url` for every founder fact.
 - **Contracts live in `packages/shared`** (zod). Services and web import types from there; never duplicate them.
 - **Services stay independent.** A service may import `packages/*`, never another service. They talk over HTTP through the contracts in `docs/ARCHITECTURE.md`.
+- **Accounts and data.** Every query on user-owned data filters by `currentUser()` (`@proofr/db`); user-owned tables have a `user_id` with no default. Services trust the `x-user-id` header, which only `apps/web` sets from a verified session; never read a user id from a request body or from the browser. `/admin` is for `role = admin` only.
 - **No LLM.** Drafts are deterministic templates the user edits; the CV is read by rules and the user fixes the profile by hand. Adding a model needs a decision entry first.
 - **The Python service** (`services/scraper-svc`: uv, ruff, pytest) writes only to staging tables. Resumes live in local files through `packages/storage`; never commit `storage/`.
 

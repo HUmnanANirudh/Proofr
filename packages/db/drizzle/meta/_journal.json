@@ -50,6 +50,13 @@
       "when": 1796618233023,
       "tag": "0006_nosy_talisman",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796640498708,
+      "tag": "0007_accounts",
+      "breakpoints": true
     }
   ]
 }

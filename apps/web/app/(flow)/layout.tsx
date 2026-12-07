@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Stepper } from "@/components/layout/stepper";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { Wordmark } from "@/components/layout/wordmark";
+import { requireSession } from "@/lib/auth/current";
 import { getProfile } from "@/lib/clients";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +13,7 @@ const BROWSE = [
 ] as const;
 
 export default async function FlowLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireSession();
   const ready = (await getProfile()).name.trim() !== "";
   return (
     <>
@@ -35,7 +38,13 @@ export default async function FlowLayout({ children }: { children: React.ReactNo
                 </span>
               ),
             )}
+            {session.role === "admin" && (
+              <Link href="/admin" className="transition-colors hover:text-foreground">
+                Admin
+              </Link>
+            )}
           </nav>
+          <LogoutButton />
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-10 md:px-8">{children}</main>

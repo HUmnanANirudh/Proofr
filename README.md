@@ -12,7 +12,9 @@ and tracks the conversation. An admin side collects and verifies the founder dat
 4. **Schedule:** emails go out inside business hours, a few minutes apart, under a daily cap.
 5. **Conversations:** a board from Drafted to Closed with notes and follow-up dates. A reply cancels queued follow-ups.
 
-**For the admin** (`/admin`, password protected)
+**Accounts:** sign up with an email and password; every account has its own profile, drafts, schedule, conversations and lists. Nothing is visible without logging in.
+
+**For the admin** (`/admin`, admin account only)
 
 - Start crawl, verify and import jobs on the local Python scraper and watch their progress.
 - Review what the scraper found, with its source link, and approve it into the main tables.
@@ -31,13 +33,15 @@ You need Node 22+, pnpm, and [uv](https://docs.astral.sh/uv/) for the Python scr
 
 ```bash
 pnpm install
-cp .env.example .env     # DATABASE_URL, DATABASE_URL_UNPOOLED, TEST_RECIPIENT, CRON_SECRET, ADMIN_PASSWORD
+cp .env.example .env     # DATABASE_URL, DATABASE_URL_UNPOOLED, TEST_RECIPIENT, CRON_SECRET, SESSION_SECRET
 pnpm --filter @proofr/db db:migrate
 
 # Load data (all idempotent; the CSVs are committed in data/)
 pnpm --filter @proofr/data-pipeline ingest:yc && pnpm --filter @proofr/data-pipeline import:yc
 pnpm --filter @proofr/data-pipeline ingest:yc-founders && pnpm --filter @proofr/data-pipeline import:yc-founders
 pnpm --filter @proofr/data-pipeline ingest:non-yc && pnpm --filter @proofr/data-pipeline import:curated
+
+pnpm create-admin you@example.com 'a long password'   # the one admin account (log in on /login, then open /admin)
 
 pnpm dev                 # web on :3000, services on :4001-4004
 pnpm dispatch:watch      # optional: sends due scheduled emails every 30 s
@@ -50,7 +54,9 @@ cd services/scraper-svc && uv run scraper serve   # optional: the admin panel's 
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Pooled URL for the app, direct URL for migrations, imports and the scraper |
 | `SAFE_MODE`, `TEST_RECIPIENT` | The guard above |
 | `CRON_SECRET` | Needed by `POST /outreach/dispatch`; with it unset nothing can be dispatched |
-| `ADMIN_PASSWORD` | Gates `/admin`; with it unset the panel stays closed |
+| `SESSION_SECRET` | Signs login cookies. Required in production: with it unset nobody can log in |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account; the Docker image creates it (or resets its password) on start. `pnpm create-admin` does the same by hand |
+| `INSECURE_COOKIES` | `true` only to serve over plain http, such as local Docker |
 | `SCRAPER_SVC_URL` | Where the admin panel finds the scraper (default `http://localhost:4005`) |
 | `STORAGE_DIR` | Local folder for resumes (default `./storage`, never committed) |
 | `MAIL_TRANSPORT` | `ethereal` (fake inbox, default) or `gmail` with `GMAIL_USER` and `GMAIL_APP_PASSWORD` |

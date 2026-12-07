@@ -1,4 +1,4 @@
-import { emails, getDb, listMembers, lists } from "@proofr/db";
+import { currentUser, emails, getDb, listMembers, lists } from "@proofr/db";
 import type { List, ListDetail } from "@proofr/shared";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { listPeople } from "./people";
@@ -8,23 +8,34 @@ export async function allLists(): Promise<List[]> {
     .select({ id: lists.id, name: lists.name, count: count(listMembers.personId) })
     .from(lists)
     .leftJoin(listMembers, eq(listMembers.listId, lists.id))
+    .where(eq(lists.userId, currentUser()))
     .groupBy(lists.id)
     .orderBy(lists.id);
   return rows;
 }
 
 export async function createList(name: string): Promise<List> {
-  const [r] = await getDb().insert(lists).values({ name }).returning();
+  const [r] = await getDb().insert(lists).values({ userId: currentUser(), name }).returning();
   return { id: r!.id, name: r!.name, count: 0 };
 }
 
 export async function deleteList(id: number): Promise<boolean> {
-  return (await getDb().delete(lists).where(eq(lists.id, id)).returning()).length > 0;
+  return (
+    (
+      await getDb()
+        .delete(lists)
+        .where(and(eq(lists.id, id), eq(lists.userId, currentUser())))
+        .returning()
+    ).length > 0
+  );
 }
 
 export async function addMembers(listId: number, personIds: number[]): Promise<boolean> {
   const db = getDb();
-  const [l] = await db.select({ id: lists.id }).from(lists).where(eq(lists.id, listId));
+  const [l] = await db
+    .select({ id: lists.id })
+    .from(lists)
+    .where(and(eq(lists.id, listId), eq(lists.userId, currentUser())));
   if (!l) return false;
   await db
     .insert(listMembers)
@@ -34,9 +45,15 @@ export async function addMembers(listId: number, personIds: number[]): Promise<b
 }
 
 export async function removeMember(listId: number, personId: number): Promise<boolean> {
+  const db = getDb();
+  const [l] = await db
+    .select({ id: lists.id })
+    .from(lists)
+    .where(and(eq(lists.id, listId), eq(lists.userId, currentUser())));
+  if (!l) return false;
   return (
     (
-      await getDb()
+      await db
         .delete(listMembers)
         .where(and(eq(listMembers.listId, listId), eq(listMembers.personId, personId)))
         .returning()
@@ -47,7 +64,10 @@ export async function removeMember(listId: number, personId: number): Promise<bo
 /** Members with their address: it is revealed once a founder is on one of your lists. */
 export async function listDetail(id: number): Promise<ListDetail | null> {
   const db = getDb();
-  const [l] = await db.select().from(lists).where(eq(lists.id, id));
+  const [l] = await db
+    .select()
+    .from(lists)
+    .where(and(eq(lists.id, id), eq(lists.userId, currentUser())));
   if (!l) return null;
   const ids = (
     await db.select({ p: listMembers.personId }).from(listMembers).where(eq(listMembers.listId, id))

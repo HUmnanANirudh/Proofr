@@ -1,6 +1,6 @@
-import { getDb, templates } from "@proofr/db";
+import { currentUser, getDb, templates } from "@proofr/db";
 import type { Template } from "@proofr/shared";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 const pick = (r: typeof templates.$inferSelect): Template => ({
   id: r.id,
@@ -10,14 +10,30 @@ const pick = (r: typeof templates.$inferSelect): Template => ({
 });
 
 export async function listTemplates(): Promise<Template[]> {
-  return (await getDb().select().from(templates).orderBy(desc(templates.id))).map(pick);
+  return (
+    await getDb()
+      .select()
+      .from(templates)
+      .where(eq(templates.userId, currentUser()))
+      .orderBy(desc(templates.id))
+  ).map(pick);
 }
 
 export async function addTemplate(t: Omit<Template, "id">): Promise<Template> {
-  const [r] = await getDb().insert(templates).values(t).returning();
+  const [r] = await getDb()
+    .insert(templates)
+    .values({ ...t, userId: currentUser() })
+    .returning();
   return pick(r!);
 }
 
 export async function deleteTemplate(id: number): Promise<boolean> {
-  return (await getDb().delete(templates).where(eq(templates.id, id)).returning()).length > 0;
+  return (
+    (
+      await getDb()
+        .delete(templates)
+        .where(and(eq(templates.id, id), eq(templates.userId, currentUser())))
+        .returning()
+    ).length > 0
+  );
 }

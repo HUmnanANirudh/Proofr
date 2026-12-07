@@ -1,19 +1,13 @@
-import { companies, drafts, getDb, emails, outreachEvents, people } from "@proofr/db";
-import {
-  DEMO_USER_ID,
-  STATUSES,
-  type BoardCard,
-  type SendResult,
-  type Status,
-} from "@proofr/shared";
-import { desc, eq } from "drizzle-orm";
+import { companies, currentUser, drafts, getDb, emails, outreachEvents, people } from "@proofr/db";
+import { STATUSES, type BoardCard, type SendResult, type Status } from "@proofr/shared";
+import { and, desc, eq } from "drizzle-orm";
 import { createResumes } from "@proofr/storage";
 import { sendMail } from "./mail";
 import { cancelQueued } from "./scheduler";
 import { isSafeMode, resolveRecipient } from "./safe";
 
 const resumes = createResumes();
-export const resolveResume = (choice: string | null) => resumes.resolve(DEMO_USER_ID, choice);
+export const resolveResume = (choice: string | null) => resumes.resolve(currentUser(), choice);
 
 /** The one send path: SAFE_MODE resolution, mail, and the tracker event. Manual and scheduled sends both use it. */
 export async function deliver(
@@ -50,6 +44,7 @@ export async function deliver(
 
   const prev = await latestEvent(personId);
   await db.insert(outreachEvents).values({
+    userId: currentUser(),
     personId,
     draftId,
     type: "send",
@@ -61,9 +56,12 @@ export async function deliver(
 }
 
 export async function sendDraft(draftId: number): Promise<SendResult | null> {
-  const [d] = await getDb().select().from(drafts).where(eq(drafts.id, draftId));
+  const [d] = await getDb()
+    .select()
+    .from(drafts)
+    .where(and(eq(drafts.id, draftId), eq(drafts.userId, currentUser())));
   if (!d) return null;
-  const r = await resumes.resolve(DEMO_USER_ID, d.resumeId);
+  const r = await resumes.resolve(currentUser(), d.resumeId);
   return deliver(d.personId, { ...d, resumeKey: r?.key }, d.id);
 }
 
@@ -72,7 +70,7 @@ export const latestEvent = async (personId: number) =>
     await getDb()
       .select()
       .from(outreachEvents)
-      .where(eq(outreachEvents.personId, personId))
+      .where(and(eq(outreachEvents.personId, personId), eq(outreachEvents.userId, currentUser())))
       .orderBy(desc(outreachEvents.id))
       .limit(1)
   )[0];
@@ -94,12 +92,18 @@ const card = (
 
 export async function board(): Promise<Record<Status, BoardCard[]>> {
   const db = getDb();
+  const userId = currentUser();
   const rows = await db
     .select({ p: people, company: companies.name })
     .from(drafts)
     .innerJoin(people, eq(drafts.personId, people.id))
-    .innerJoin(companies, eq(people.companyId, companies.id));
-  const events = await db.select().from(outreachEvents).orderBy(desc(outreachEvents.id));
+    .innerJoin(companies, eq(people.companyId, companies.id))
+    .where(eq(drafts.userId, userId));
+  const events = await db
+    .select()
+    .from(outreachEvents)
+    .where(eq(outreachEvents.userId, userId))
+    .orderBy(desc(outreachEvents.id));
   const out = Object.fromEntries(STATUSES.map((s) => [s, [] as BoardCard[]])) as Record<
     Status,
     BoardCard[]
@@ -131,6 +135,7 @@ export async function patchCard(
   const [e] = await db
     .insert(outreachEvents)
     .values({
+      userId: currentUser(),
       personId,
       type: patch.status ? "status" : "update",
       status: patch.status ?? prev?.status ?? "drafted",

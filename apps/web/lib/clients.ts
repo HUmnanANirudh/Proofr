@@ -27,9 +27,10 @@ import {
   type Template,
   type UserProfile,
 } from "@proofr/shared";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { withParams, type Params } from "./search-params";
+import { requireSession } from "./auth/current";
 import { forward } from "./services";
 
 async function call<T>(
@@ -39,7 +40,13 @@ async function call<T>(
   init?: RequestInit,
 ): Promise<T> {
   const url = new URL(path, "http://internal");
-  const res = await forward(svc, url.pathname.split("/").filter(Boolean), new Request(url, init));
+  const { id } = await requireSession();
+  const res = await forward(
+    svc,
+    url.pathname.split("/").filter(Boolean),
+    new Request(url, init),
+    id,
+  );
   if (!res.ok) throw new Error(`${svc}${path} failed: ${res.status}`);
   return schema.parse(await res.json());
 }
@@ -66,7 +73,8 @@ export const getTemplates = (): Promise<Template[]> =>
 export async function getProfile(): Promise<UserProfile> {
   try {
     return UserProfileSchema.parse(await call("profile", "/profile", z.unknown()));
-  } catch {
+  } catch (e) {
+    unstable_rethrow(e); // a redirect to the login page is not "no profile yet"
     return {
       name: "",
       education: [],

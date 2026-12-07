@@ -15,14 +15,17 @@ import {
 } from "@proofr/shared";
 import { z } from "zod";
 
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+import { BASE, signUp, withCookie } from "./auth";
+
+const cookie = await signUp(); // a fresh account: its data starts empty and is private to this run
 const TEST_RECIPIENT = process.env.TEST_RECIPIENT;
 const j = (method: string, body?: unknown): RequestInit => ({
   method,
   headers: { "content-type": "application/json" },
   body: body === undefined ? undefined : JSON.stringify(body),
 });
-const call = (path: string, init?: RequestInit) => fetch(`${BASE}/api${path}`, init);
+const call = (path: string, init?: RequestInit) =>
+  fetch(`${BASE}/api${path}`, withCookie(cookie, init));
 
 /** A minimal one-page PDF whose text layer is `lines` (offsets computed so the xref is valid). */
 function pdf(lines: string[]): Uint8Array {
@@ -245,7 +248,7 @@ describe("cold-mailer end to end", () => {
 
   it("serves every screen with data and the safe-mode banner", async () => {
     for (const path of ["/onboarding", "/people", "/review", "/tracker"]) {
-      const res = await fetch(`${BASE}${path}`);
+      const res = await fetch(`${BASE}${path}`, withCookie(cookie));
       expect(res.status).toBe(200);
       expect(await res.text()).toContain("Safe mode");
     }

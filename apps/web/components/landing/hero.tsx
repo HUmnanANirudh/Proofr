@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Envelope } from "@/components/landing/envelope";
 import { buttonClass } from "@/components/ui/button";
 
-export function Hero() {
+export function Hero({ start }: { start: string }) {
   return (
     <section>
       <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pb-16 pt-12 text-center md:pt-20">
@@ -12,7 +12,7 @@ export function Hero() {
         <p className="mt-6 max-w-[24rem] text-pretty text-lg text-foreground">
           Proofr ranks founders by what you share and writes each email from those facts.
         </p>
-        <Link href="/onboarding" className={`${buttonClass()} mt-8`}>
+        <Link href={start} className={`${buttonClass()} mt-8`}>
           Start with your CV
         </Link>
         <p className="mt-3 text-sm text-muted">

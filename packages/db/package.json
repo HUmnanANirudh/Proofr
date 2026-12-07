@@ -8,6 +8,7 @@
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
+    "create-admin": "tsx --env-file-if-exists=../../.env src/create-admin.ts",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"
   },

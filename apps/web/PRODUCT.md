@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Students and early-career job-seekers in India. They cold-email startup founders (mostly YC-backed and a few curated non-YC companies) for internships and first roles. They are usually working through a batch of ten to twenty founders in one sitting, on a laptop, and are nervous about sounding generic or spammy. A second, separate user is the operator (the builder of the product), who uses `/admin` to run scrapes, verify email addresses, review what was found, and edit the data tables.
+Students and early-career job-seekers in India. They cold-email startup founders (mostly YC-backed and a few curated non-YC companies) for internships and first roles. They are usually working through a batch of ten to twenty founders in one sitting, on a laptop, and are nervous about sounding generic or spammy. People sign up with an email and password and each sees only their own data. A second, separate user is the operator (the admin account), who uses `/admin` to run scrapes, verify email addresses, review what was found, and edit the data tables.
 
 ## Product Purpose
 

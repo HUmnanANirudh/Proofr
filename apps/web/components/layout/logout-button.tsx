@@ -9,10 +9,11 @@ export function LogoutButton() {
   return (
     <Button
       size="sm"
-      variant="outline"
+      variant="ghost"
       onClick={async () => {
-        await api("/admin/logout", jsonInit("POST"));
-        router.push("/admin/login");
+        await api("/auth/logout", jsonInit("POST"));
+        router.push("/");
+        router.refresh();
       }}
     >
       Log out

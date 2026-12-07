@@ -1,4 +1,4 @@
-import { getDb, userProfile } from "@proofr/db";
+import { currentUser, getDb, userProfile } from "@proofr/db";
 import {
   RankRequestSchema,
   scoreCandidate,
@@ -6,11 +6,12 @@ import {
   type RankedPerson,
   type RankRequest,
 } from "@proofr/shared";
+import { eq } from "drizzle-orm";
 import { listPeople } from "./people";
 
 export async function rank(req: RankRequest): Promise<RankedPerson[]> {
   const [[row], all] = await Promise.all([
-    getDb().select().from(userProfile).limit(1),
+    getDb().select().from(userProfile).where(eq(userProfile.userId, currentUser())),
     listPeople(),
   ]);
   const profile = UserProfileSchema.parse(row?.data ?? {}); // no profile yet: only company/title signals score

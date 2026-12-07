@@ -60,8 +60,19 @@ export const emails = pgTable("emails", {
   checkedAt: timestamp("checked_at"),
 });
 
+export const accounts = pgTable("accounts", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role", { enum: ["user", "admin"] })
+    .notNull()
+    .default("user"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const userProfile = pgTable("user_profile", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique(),
   data: jsonb("data").notNull(),
   cvText: text("cv_text"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -69,6 +80,7 @@ export const userProfile = pgTable("user_profile", {
 
 export const drafts = pgTable("drafts", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
   personId: integer("person_id")
     .notNull()
     .references(() => people.id, { onDelete: "cascade" }),
@@ -83,6 +95,7 @@ export const drafts = pgTable("drafts", {
 
 export const outreachEvents = pgTable("outreach_events", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
   personId: integer("person_id")
     .notNull()
     .references(() => people.id, { onDelete: "cascade" }),
@@ -127,7 +140,7 @@ export const scrapeResults = pgTable("scrape_results", {
 
 export const templates = pgTable("templates", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().default(1), // the seeded demo user (D-018)
+  userId: integer("user_id").notNull(),
   name: text("name").notNull(),
   subject: text("subject").notNull(),
   body: text("body").notNull(),
@@ -146,7 +159,7 @@ export const sendJobStatus = pgEnum("send_job_status", [
 // depends on a draft that may have changed since.
 export const sendJobs = pgTable("send_jobs", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().default(1),
+  userId: integer("user_id").notNull(),
   draftId: integer("draft_id").references(() => drafts.id, { onDelete: "set null" }),
   personId: integer("person_id")
     .notNull()
@@ -162,7 +175,7 @@ export const sendJobs = pgTable("send_jobs", {
 });
 
 export const sendingSettings = pgTable("sending_settings", {
-  userId: integer("user_id").primaryKey().default(1),
+  userId: integer("user_id").primaryKey(),
   timezone: text("timezone").notNull(),
   days: integer("days").array().notNull(),
   windowStart: text("window_start").notNull(),
@@ -174,7 +187,7 @@ export const sendingSettings = pgTable("sending_settings", {
 
 export const lists = pgTable("lists", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().default(1),
+  userId: integer("user_id").notNull(),
   name: text("name").notNull(),
 });
 

@@ -1,3 +1,4 @@
+import { userScope } from "@proofr/db";
 import {
   createService,
   parseBody,
@@ -18,6 +19,7 @@ import {
 } from "./scheduler";
 
 export const app = createService("outreach");
+app.use("*", userScope);
 
 app.post("/outreach/send", async (c) => {
   const body = await parseBody(c, SendRequestSchema);

@@ -1,11 +1,5 @@
-import { getDb, userProfile } from "@proofr/db";
-import {
-  createService,
-  parseBody,
-  DEMO_USER_ID,
-  ExtractRequestSchema,
-  UserProfileSchema,
-} from "@proofr/shared";
+import { currentUser, getDb, userProfile, userScope } from "@proofr/db";
+import { createService, parseBody, ExtractRequestSchema, UserProfileSchema } from "@proofr/shared";
 import { createResumes } from "@proofr/storage";
 import { eq } from "drizzle-orm";
 import { extractText, getDocumentProxy } from "unpdf";
@@ -15,6 +9,7 @@ const MAX_PDF = 5 * 1024 * 1024;
 const resumes = createResumes();
 
 export const app = createService("profile");
+app.use("*", userScope);
 
 app.post("/profile/parse", async (c) => {
   const file = (await c.req.parseBody())["file"];
@@ -24,7 +19,7 @@ app.post("/profile/parse", async (c) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const pdf = await getDocumentProxy(bytes.slice()); // pdf.js takes ownership of its buffer
     const { text } = await extractText(pdf, { mergePages: true });
-    await resumes.add(DEMO_USER_ID, file.name.replace(/\.pdf$/i, ""), bytes); // the CV also joins the library
+    await resumes.add(currentUser(), file.name.replace(/\.pdf$/i, ""), bytes); // the CV also joins the library
     return c.json({ text });
   } catch {
     return c.json({ error: "Could not read this PDF" }, 422);
@@ -38,25 +33,28 @@ app.post("/profile/extract", async (c) => {
 });
 
 app.get("/profile", async (c) => {
-  const [row] = await getDb().select().from(userProfile).limit(1);
+  const [row] = await getDb()
+    .select()
+    .from(userProfile)
+    .where(eq(userProfile.userId, currentUser()));
   return row ? c.json(UserProfileSchema.parse(row.data)) : c.json({ error: "no profile yet" }, 404);
 });
 
 app.put("/profile", async (c) => {
   const body = await parseBody(c, UserProfileSchema);
   if (!body.success) return c.json({ error: "invalid profile" }, 400);
-  const db = getDb();
-  const [row] = await db.select({ id: userProfile.id }).from(userProfile).limit(1);
-  if (row)
-    await db
-      .update(userProfile)
-      .set({ data: body.data, updatedAt: new Date() })
-      .where(eq(userProfile.id, row.id));
-  else await db.insert(userProfile).values({ data: body.data });
+  const userId = currentUser();
+  await getDb()
+    .insert(userProfile)
+    .values({ userId, data: body.data })
+    .onConflictDoUpdate({
+      target: userProfile.userId,
+      set: { data: body.data, updatedAt: new Date() },
+    });
   return c.json(body.data);
 });
 
-app.get("/resumes", async (c) => c.json(await resumes.list(DEMO_USER_ID)));
+app.get("/resumes", async (c) => c.json(await resumes.list(currentUser())));
 
 app.post("/resumes", async (c) => {
   const form = await c.req.parseBody();
@@ -66,7 +64,7 @@ app.post("/resumes", async (c) => {
   const label = typeof form["label"] === "string" ? form["label"] : file.name;
   try {
     return c.json(
-      await resumes.add(DEMO_USER_ID, label, new Uint8Array(await file.arrayBuffer())),
+      await resumes.add(currentUser(), label, new Uint8Array(await file.arrayBuffer())),
       201,
     );
   } catch (e) {
@@ -75,13 +73,13 @@ app.post("/resumes", async (c) => {
 });
 
 app.put("/resumes/:id/default", async (c) =>
-  (await resumes.setDefault(DEMO_USER_ID, c.req.param("id")))
-    ? c.json(await resumes.list(DEMO_USER_ID))
+  (await resumes.setDefault(currentUser(), c.req.param("id")))
+    ? c.json(await resumes.list(currentUser()))
     : c.json({ error: "resume not found" }, 404),
 );
 
 app.delete("/resumes/:id", async (c) =>
-  (await resumes.remove(DEMO_USER_ID, c.req.param("id")))
-    ? c.json(await resumes.list(DEMO_USER_ID))
+  (await resumes.remove(currentUser(), c.req.param("id")))
+    ? c.json(await resumes.list(currentUser()))
     : c.json({ error: "resume not found" }, 404),
 );

@@ -1,5 +1,6 @@
 // Phase 2 over HTTP against a RUNNING app. Creates and removes its own rows; sends nothing.
-//   pnpm --filter @proofr/web build && ADMIN_PASSWORD=x CRON_SECRET=y pnpm --filter @proofr/web exec next start
+//   pnpm --filter @proofr/web build && SESSION_SECRET=x CRON_SECRET=y INSECURE_COOKIES=true pnpm --filter @proofr/web exec next start
+// Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD (an account made with create-admin) to also check the admin side.
 //   pnpm --filter @proofr/web e2e
 import {
   ExploreResultSchema,
@@ -10,13 +11,16 @@ import {
 } from "@proofr/shared";
 import { describe, expect, it } from "vitest";
 
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+import { BASE, logIn, signUp, withCookie } from "./auth";
+
+const cookie = await signUp();
 const j = (method: string, body?: unknown, headers: Record<string, string> = {}): RequestInit => ({
   method,
   headers: { "content-type": "application/json", ...headers },
   body: body === undefined ? undefined : JSON.stringify(body),
 });
-const call = (path: string, init?: RequestInit) => fetch(`${BASE}/api${path}`, init);
+const call = (path: string, init?: RequestInit) =>
+  fetch(`${BASE}/api${path}`, withCookie(cookie, init));
 
 describe("phase 2 over HTTP", () => {
   it("explores founders with filters and hides raw addresses", async () => {
@@ -91,18 +95,42 @@ describe("phase 2 over HTTP", () => {
     ).toBe(403);
   });
 
-  it("keeps the admin panel behind a login", async () => {
-    expect((await call("/admin/review")).status).toBe(401);
-    expect((await call("/admin/data/people")).status).toBe(401);
-    const page = await fetch(`${BASE}/admin`, { redirect: "manual" });
+  it("keeps the app and the admin panel behind accounts", async () => {
+    const anon = (path: string) => fetch(`${BASE}/api${path}`);
+    expect((await anon("/match/people")).status).toBe(401);
+    expect((await anon("/admin/review")).status).toBe(401);
+    expect((await call("/admin/review")).status).toBe(403); // signed in, but not an admin
+    const page = await fetch(`${BASE}/people`, { redirect: "manual" });
     expect(page.status).toBe(307);
-    expect(page.headers.get("location")).toContain("/admin/login");
-    const wrong = await call("/admin/login", j("POST", { password: "definitely wrong" }));
-    expect([401, 503]).toContain(wrong.status);
+    expect(page.headers.get("location")).toContain("/login");
+    const wrong = await fetch(`${BASE}/api/auth/login`, {
+      ...j("POST", { email: "nobody@example.com", password: "definitely wrong" }),
+    });
+    expect(wrong.status).toBe(401);
+  });
+
+  it("keeps one account's data away from another", async () => {
+    const other = await signUp();
+    const mine = await call("/match/lists", j("POST", { name: "mine only" }));
+    expect(mine.status).toBe(201);
+    const theirs = await fetch(`${BASE}/api/match/lists`, withCookie(other));
+    expect(await theirs.json()).toEqual([]);
+    const { id } = ListSchema.parse(await mine.json());
+    expect((await call(`/match/lists/${id}`, j("DELETE"))).status).toBe(200);
+  });
+
+  const adminEmail = process.env.E2E_ADMIN_EMAIL;
+  it.skipIf(!adminEmail)("lets the admin account into the admin panel", async () => {
+    const admin = await logIn(adminEmail!, process.env.E2E_ADMIN_PASSWORD ?? "");
+    expect(admin).not.toBeNull();
+    expect((await fetch(`${BASE}/admin`, withCookie(admin!))).status).toBe(200);
   });
 
   it("serves the new screens", async () => {
-    for (const path of ["/explore", "/lists", "/schedule", "/admin/login"]) {
+    for (const path of ["/explore", "/lists", "/schedule"]) {
+      expect((await fetch(`${BASE}${path}`, withCookie(cookie))).status).toBe(200);
+    }
+    for (const path of ["/", "/login", "/signup"]) {
       expect((await fetch(`${BASE}${path}`)).status).toBe(200);
     }
   });

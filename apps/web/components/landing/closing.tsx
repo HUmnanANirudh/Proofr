@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/layout/wordmark";
 import { buttonClass } from "@/components/ui/button";
 
-export function Closing() {
+export function Closing({ start }: { start: string }) {
   return (
     <>
       <section id="safe" className="scroll-mt-8 bg-surface px-4 py-24 text-center md:py-32">
@@ -12,7 +12,7 @@ export function Closing() {
         <p className="mx-auto mt-5 max-w-md text-pretty text-muted">
           Safe mode is on by default. You read exactly what a founder would, in your own inbox.
         </p>
-        <Link href="/onboarding" className={`${buttonClass()} mt-8`}>
+        <Link href={start} className={`${buttonClass()} mt-8`}>
           Start with your CV
         </Link>
       </section>

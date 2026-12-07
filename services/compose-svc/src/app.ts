@@ -1,3 +1,4 @@
+import { userScope } from "@proofr/db";
 import {
   createService,
   parseBody,
@@ -10,6 +11,7 @@ import { composeDraft, listDrafts, updateDraft } from "./compose";
 import { addTemplate, deleteTemplate, listTemplates } from "./templates";
 
 export const app = createService("compose");
+app.use("*", userScope);
 
 app.post("/compose/draft", async (c) => {
   const body = await parseBody(c, DraftRequestSchema);

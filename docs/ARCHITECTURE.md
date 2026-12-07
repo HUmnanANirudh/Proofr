@@ -29,6 +29,12 @@ companies + people ──────────────────┼→ 
 scraper-svc → scrape_results (staging) → /admin review → people + emails
 ```
 
+## Accounts and access
+
+Email and password accounts live in the `accounts` table (`role` is `user` or `admin`; passwords are scrypt hashes). Logging in sets a signed, expiring `session` cookie. `proxy.ts` lets only `/`, `/login`, `/signup` and `/api/auth/*` through without it, and keeps `/admin` and `/api/admin` for the admin role.
+
+The web app is the only door to the services. It verifies the cookie and forwards the account id in an `x-user-id` header (a browser-sent one is always dropped). Each service reads it with the `userScope` middleware from `@proofr/db` (`/health` and `/outreach/dispatch` are exempt), and every query on user-owned data filters by `currentUser()`. In `SERVICES_MODE=remote` the services must therefore be reachable only from the web app. Scheduled sends run each job as the account that owns it.
+
 ## Contracts
 
 | Service | Endpoints |
@@ -48,8 +54,8 @@ scraper-svc → scrape_results (staging) → /admin review → people + emails
 
 ## Data model (Drizzle, Postgres on Neon)
 
-`companies`, `people`, `emails` (status valid | catch_all | invalid | unknown, confidence, mx_provider), `user_profile`, `drafts` (with `resume_id`), `templates`, `outreach_events`, `send_jobs`, `sending_settings`, `lists`, `list_members`, and the staging tables `scrape_jobs` and `scrape_results`. Per-user tables carry `user_id` defaulting to a demo user (D-018). Resume PDFs are local files, not rows (D-025).
+`companies`, `people`, `emails` (status valid | catch_all | invalid | unknown, confidence, mx_provider), `user_profile`, `drafts` (with `resume_id`), `templates`, `outreach_events`, `send_jobs`, `sending_settings`, `lists`, `list_members`, and the staging tables `scrape_jobs` and `scrape_results`. `accounts` holds the logins, and every per-user table (`user_profile`, `drafts`, `outreach_events`, `templates`, `send_jobs`, `sending_settings`, `lists`) carries a `user_id` with no default. Resume PDFs are local files, not rows (D-025).
 
 ## Environment (`.env.example`)
 
-`DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (migrations, imports, scraper), `SERVICES_MODE` and `*_SVC_URL`, `SAFE_MODE`, `TEST_RECIPIENT`, `MAIL_TRANSPORT` with `GMAIL_*`, `CRON_SECRET`, `ADMIN_PASSWORD`, `SCRAPER_SVC_URL`, `STORAGE_DIR`.
+`DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (migrations, imports, scraper), `SERVICES_MODE` and `*_SVC_URL`, `SAFE_MODE`, `TEST_RECIPIENT`, `MAIL_TRANSPORT` with `GMAIL_*`, `CRON_SECRET`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `INSECURE_COOKIES`, `SCRAPER_SVC_URL`, `STORAGE_DIR`.

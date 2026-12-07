@@ -1,6 +1,6 @@
-import { companies, drafts, getDb, people, userProfile } from "@proofr/db";
+import { companies, currentUser, drafts, getDb, people, userProfile } from "@proofr/db";
 import { scoreCandidate, UserProfileSchema, type Draft, type Tone } from "@proofr/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { templateDraft } from "./template";
 
 const toDraft = (r: typeof drafts.$inferSelect): Draft => ({
@@ -22,7 +22,8 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
     .innerJoin(companies, eq(people.companyId, companies.id))
     .where(eq(people.id, personId));
   if (!row) return null;
-  const [saved] = await db.select().from(userProfile).limit(1);
+  const userId = currentUser();
+  const [saved] = await db.select().from(userProfile).where(eq(userProfile.userId, userId));
   const profile = UserProfileSchema.parse(saved?.data ?? {});
 
   const { reasons } = scoreCandidate(profile, { ...row.p, company: row.c });
@@ -45,11 +46,19 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
 
   const out = templateDraft(input, tone);
 
-  const values = { personId, subject: out.subject, body: out.body, factsUsed, tone, edited: false };
+  const values = {
+    userId,
+    personId,
+    subject: out.subject,
+    body: out.body,
+    factsUsed,
+    tone,
+    edited: false,
+  };
   const [existing] = await db
     .select({ id: drafts.id })
     .from(drafts)
-    .where(eq(drafts.personId, personId))
+    .where(and(eq(drafts.personId, personId), eq(drafts.userId, userId)))
     .limit(1);
   // A first email carries no attachment unless the user picks one (the draft offers to send a CV instead).
   const [saved2] = existing
@@ -66,7 +75,7 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
 }
 
 export async function listDrafts(): Promise<Draft[]> {
-  return (await getDb().select().from(drafts)).map(toDraft);
+  return (await getDb().select().from(drafts).where(eq(drafts.userId, currentUser()))).map(toDraft);
 }
 
 export async function updateDraft(
@@ -78,7 +87,7 @@ export async function updateDraft(
   const [r] = await getDb()
     .update(drafts)
     .set({ subject, body, edited: true, ...(resumeId !== undefined && { resumeId }) })
-    .where(eq(drafts.id, id))
+    .where(and(eq(drafts.id, id), eq(drafts.userId, currentUser())))
     .returning();
   return r ? toDraft(r) : null;
 }
