@@ -54,7 +54,6 @@ cd services/scraper-svc && uv run scraper serve   # optional: the admin panel's 
 | `SCRAPER_SVC_URL` | Where the admin panel finds the scraper (default `http://localhost:4005`) |
 | `STORAGE_DIR` | Local folder for resumes (default `./storage`, never committed) |
 | `MAIL_TRANSPORT` | `ethereal` (fake inbox, default) or `gmail` with `GMAIL_USER` and `GMAIL_APP_PASSWORD` |
-| `LLM_PROVIDER` | `groq` (needs `GROQ_API_KEY`), `ollama`, or `template`. Any failure falls back to the template |
 | `SERVICES_MODE` | `inprocess` (one deploy) or `remote` (each service on its own port) |
 
 ## Check it
@@ -74,12 +73,12 @@ apps/web            Next.js UI, admin panel, /api/<service> proxy (services moun
 services/           profile (CV, facts, resumes), match (ranking, explore, lists), compose (drafts, templates),
                     outreach (send, scheduler, tracker), scraper-svc (Python: crawl, verify; staging tables only)
 packages/shared     zod contracts, ranking score, deliverability rules, slot planner (services never import each other)
-packages/db         Drizzle schema, migrations, client   packages/llm  groq | ollama | template
+packages/db         Drizzle schema, migrations, client
 packages/storage    local file storage and the resume library
 tools/              data-pipeline (YC + Wikipedia ingest and import), dispatch-watch
 ```
 
-Ranking is a deterministic weighted sum with a label for every matched signal, not an LLM
+No LLM anywhere: ranking is a deterministic weighted sum with a label for every matched signal, drafts come from templates built on the facts you share, and the CV is read with simple rules
 (`packages/shared/src/scoring.ts`). Method, measured numbers and trade-offs are in
 [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md); the layout and contracts are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and every choice with its reason in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 

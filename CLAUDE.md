@@ -9,7 +9,7 @@ Read `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` first. Changing the stack me
 - **No scraping against terms.** No LinkedIn. Check robots.txt before any automated fetch. Store a `source_url` for every founder fact.
 - **Contracts live in `packages/shared`** (zod). Services and web import types from there; never duplicate them.
 - **Services stay independent.** A service may import `packages/*`, never another service. They talk over HTTP through the contracts in `docs/ARCHITECTURE.md`.
-- **The LLM is optional at runtime.** Every LLM call needs a template fallback.
+- **No LLM.** Drafts are deterministic templates the user edits; the CV is read by rules and the user fixes the profile by hand. Adding a model needs a decision entry first.
 - **The Python service** (`services/scraper-svc`: uv, ruff, pytest) writes only to staging tables. Resumes live in local files through `packages/storage`; never commit `storage/`.
 
 ## Before you finish

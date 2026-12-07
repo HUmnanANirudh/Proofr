@@ -7,13 +7,12 @@ apps/web/                  Next.js UI, /admin, /api/<svc> proxy, /api/dispatch, 
 services/
   profile-svc   :4001      CV parse, fact extraction, profile, resumes
   match-svc     :4002      ranking, people, explore, lists
-  compose-svc   :4003      drafts (LLM or template), templates
+  compose-svc   :4003      drafts (deterministic templates), templates
   outreach-svc  :4004      SAFE_MODE send, scheduler + dispatcher, tracker
   scraper-svc   :4005      Python: crawl + verify, staging only (local, needs port 25)
 packages/
   shared    zod contracts, ranking score, deliverability rules, slot planner, service helpers
   db        Drizzle schema, migrations, lazy getDb()
-  llm       groq | ollama | template, 8 s timeout
   storage   local file storage (STORAGE_DIR) and the resume library
   config    tsconfig base
 tools/      data-pipeline (YC + Wikipedia ingest and import), dispatch-watch (sends due emails every 30 s)
@@ -43,7 +42,7 @@ scraper-svc → scrape_results (staging) → /admin review → people + emails
 
 **Ranking** (deterministic, `packages/shared/src/scoring.ts`): same college 30, shared past employer 25, sector match 15, skills fit 10, same city or hometown 10, hiring 5, founder or C-level 5. Every matched signal becomes a reason label.
 
-**Drafts:** 80 to 120 words, only facts both sides share, one clear ask. If the LLM fails, times out or breaks the length rule, the template is used.
+**Drafts:** 80 to 120 words, only facts both sides share, one clear ask. They come from a deterministic template in three tones; the user edits them.
 
 **Sending:** manual and scheduled sends share `deliver()`. With `SAFE_MODE` on (the default) the recipient is forced to `TEST_RECIPIENT`; if that is unset the send is refused.
 
@@ -53,4 +52,4 @@ scraper-svc → scrape_results (staging) → /admin review → people + emails
 
 ## Environment (`.env.example`)
 
-`DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (migrations, imports, scraper), `SERVICES_MODE` and `*_SVC_URL`, `LLM_PROVIDER` with `GROQ_*` or `OLLAMA_*`, `SAFE_MODE`, `TEST_RECIPIENT`, `MAIL_TRANSPORT` with `GMAIL_*`, `CRON_SECRET`, `ADMIN_PASSWORD`, `SCRAPER_SVC_URL`, `STORAGE_DIR`.
+`DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (migrations, imports, scraper), `SERVICES_MODE` and `*_SVC_URL`, `SAFE_MODE`, `TEST_RECIPIENT`, `MAIL_TRANSPORT` with `GMAIL_*`, `CRON_SECRET`, `ADMIN_PASSWORD`, `SCRAPER_SVC_URL`, `STORAGE_DIR`.

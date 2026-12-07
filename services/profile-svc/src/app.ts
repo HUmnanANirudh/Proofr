@@ -1,6 +1,7 @@
 import { getDb, userProfile } from "@coldmail/db";
 import {
   createService,
+  parseBody,
   DEMO_USER_ID,
   ExtractRequestSchema,
   UserProfileSchema,
@@ -31,11 +32,9 @@ app.post("/profile/parse", async (c) => {
 });
 
 app.post("/profile/extract", async (c) => {
-  const body = ExtractRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, ExtractRequestSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
-  const { profile, usedLlm } = await extractProfile(body.data);
-  c.header("x-used-llm", String(usedLlm));
-  return c.json(profile);
+  return c.json(extractProfile(body.data));
 });
 
 app.get("/profile", async (c) => {
@@ -44,7 +43,7 @@ app.get("/profile", async (c) => {
 });
 
 app.put("/profile", async (c) => {
-  const body = UserProfileSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, UserProfileSchema);
   if (!body.success) return c.json({ error: "invalid profile" }, 400);
   const db = getDb();
   const [row] = await db.select({ id: userProfile.id }).from(userProfile).limit(1);

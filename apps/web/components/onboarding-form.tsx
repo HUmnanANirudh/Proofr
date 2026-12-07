@@ -9,7 +9,7 @@ import { ChipField } from "@/components/chip-field";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/page";
-import { api, callApi, jsonInit } from "@/lib/api";
+import { api, jsonInit } from "@/lib/api";
 
 const EMPTY: UserProfile = UserProfileSchema.parse({});
 
@@ -48,7 +48,7 @@ export function OnboardingForm() {
         method: "POST",
         body: form,
       });
-      const { data, headers } = await callApi(
+      const data = await api(
         "/profile/profile/extract",
         jsonInit("POST", {
           text,
@@ -61,9 +61,7 @@ export function OnboardingForm() {
         }),
       );
       setNote(
-        headers.get("x-used-llm") === "true"
-          ? "We read your CV with an AI model. Please check it over."
-          : "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.",
+        "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.",
       );
       setProfile(UserProfileSchema.parse(data));
       window.dispatchEvent(new Event(RESUMES_CHANGED)); // the CV was added to the library

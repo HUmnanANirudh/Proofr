@@ -12,11 +12,9 @@
   },
   "dependencies": {
     "@coldmail/db": "workspace:*",
-    "@coldmail/llm": "workspace:*",
     "@coldmail/shared": "workspace:*",
     "drizzle-orm": "^0.36.4",
-    "hono": "^4.6.0",
-    "zod": "^3.25.76"
+    "hono": "^4.6.0"
   },
   "devDependencies": {
     "@coldmail/config": "workspace:*",

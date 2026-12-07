@@ -1,5 +1,6 @@
 import {
   createService,
+  parseBody,
   PatchSchema,
   ScheduleRequestSchema,
   SendRequestSchema,
@@ -19,7 +20,7 @@ import {
 export const app = createService("outreach");
 
 app.post("/outreach/send", async (c) => {
-  const body = SendRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, SendRequestSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
   try {
     const result = await sendDraft(body.data.draftId);
@@ -32,7 +33,7 @@ app.post("/outreach/send", async (c) => {
 app.get("/outreach/board", async (c) => c.json(await board()));
 
 app.patch("/outreach/:personId", async (c) => {
-  const body = PatchSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, PatchSchema);
   const personId = Number(c.req.param("personId"));
   if (!body.success || !Number.isInteger(personId))
     return c.json({ error: "invalid request" }, 400);
@@ -43,7 +44,7 @@ app.patch("/outreach/:personId", async (c) => {
 app.get("/outreach/settings", async (c) => c.json(await getSettings()));
 
 app.put("/outreach/settings", async (c) => {
-  const body = SettingsSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, SettingsSchema);
   if (!body.success)
     return c.json({ error: body.error.issues[0]?.message ?? "invalid settings" }, 400);
   return c.json(await saveSettings(body.data));
@@ -52,7 +53,7 @@ app.put("/outreach/settings", async (c) => {
 app.get("/outreach/schedule", async (c) => c.json(await listJobs()));
 
 app.post("/outreach/schedule", async (c) => {
-  const body = ScheduleRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, ScheduleRequestSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
   try {
     return c.json(await schedule(body.data.draftIds, body.data.at));

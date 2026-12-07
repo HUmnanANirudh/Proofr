@@ -11,7 +11,7 @@ export type DraftInput = {
 
 const clip = (s: string, n: number) => s.split(/\s+/).slice(0, n).join(" ");
 
-/** Deterministic fallback (the LLM is optional). Bodies land at roughly 85-115 words for every tone. */
+/** Deterministic draft in three tones. Bodies land at roughly 85-115 words for every tone. */
 export function templateDraft(i: DraftInput, tone: Tone): { subject: string; body: string } {
   const what = i.oneLiner ? `${i.company}, ${clip(i.oneLiner.replace(/\.$/, ""), 10)}` : i.company;
   const common = i.facts.slice(0, 2).map((f) => clip(f, 8));

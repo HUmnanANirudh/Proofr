@@ -1,5 +1,6 @@
 import {
   createService,
+  parseBody,
   BatchRequestSchema,
   DraftRequestSchema,
   UpdateDraftSchema,
@@ -11,14 +12,14 @@ import { addTemplate, deleteTemplate, listTemplates } from "./templates";
 export const app = createService("compose");
 
 app.post("/compose/draft", async (c) => {
-  const body = DraftRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, DraftRequestSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
   const draft = await composeDraft(body.data.personId, body.data.tone);
   return draft ? c.json(draft) : c.json({ error: "person not found" }, 404);
 });
 
 app.post("/compose/batch", async (c) => {
-  const body = BatchRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, BatchRequestSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
   const out = [];
   for (const id of body.data.personIds) {
@@ -31,7 +32,7 @@ app.post("/compose/batch", async (c) => {
 app.get("/drafts", async (c) => c.json(await listDrafts()));
 
 app.put("/drafts/:id", async (c) => {
-  const body = UpdateDraftSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, UpdateDraftSchema);
   const id = Number(c.req.param("id"));
   if (!body.success || !Number.isInteger(id)) return c.json({ error: "invalid request" }, 400);
   const draft = await updateDraft(id, body.data.subject, body.data.body, body.data.resumeId);
@@ -41,7 +42,7 @@ app.put("/drafts/:id", async (c) => {
 app.get("/templates", async (c) => c.json(await listTemplates()));
 
 app.post("/templates", async (c) => {
-  const body = NewTemplateSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, NewTemplateSchema);
   if (!body.success) return c.json({ error: "invalid request" }, 400);
   return c.json(await addTemplate(body.data), 201);
 });

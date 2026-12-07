@@ -1,14 +1,6 @@
 import { companies, drafts, getDb, people, userProfile } from "@coldmail/db";
-import { json, LlmUnavailable } from "@coldmail/llm";
-import {
-  scoreCandidate,
-  UserProfileSchema,
-  wordCount,
-  type Draft,
-  type Tone,
-} from "@coldmail/shared";
+import { scoreCandidate, UserProfileSchema, type Draft, type Tone } from "@coldmail/shared";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import { templateDraft } from "./template";
 
 const toDraft = (r: typeof drafts.$inferSelect): Draft => ({
@@ -48,15 +40,7 @@ export async function composeDraft(personId: number, tone: Tone): Promise<Draft 
     facts: shared,
   };
 
-  let out = templateDraft(input, tone);
-  try {
-    const prompt = `Write a cold email as JSON {"subject","body"}. Tone: ${tone}. 80-120 words, one clear ask (a 15-minute call). Use ONLY these facts and invent nothing:\n- Sender: ${input.me}${input.role ? `, wants a ${input.role} role` : ""}\n- Recipient: ${row.p.name}, ${row.p.title ?? "founder"} at ${row.c.name}\n${factsUsed.map((f) => `- ${f}`).join("\n")}`;
-    const llm = await json(prompt, z.object({ subject: z.string(), body: z.string() }));
-    const n = wordCount(llm.body);
-    if (n >= 80 && n <= 120) out = llm; // otherwise keep the template
-  } catch (e) {
-    if (!(e instanceof LlmUnavailable)) throw e;
-  }
+  const out = templateDraft(input, tone);
 
   const values = { personId, subject: out.subject, body: out.body, factsUsed, tone, edited: false };
   const [existing] = await db

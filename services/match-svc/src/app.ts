@@ -1,5 +1,6 @@
 import {
   createService,
+  parseBody,
   ExploreQuerySchema,
   MembersSchema,
   NewListSchema,
@@ -21,7 +22,7 @@ app.get("/people/:id", async (c) => {
 });
 
 app.post("/match/rank", async (c) => {
-  const body = RankRequestSchema.safeParse(await c.req.json().catch(() => ({})));
+  const body = await parseBody(c, RankRequestSchema, {});
   return body.success ? c.json(await rank(body.data)) : c.json({ error: "invalid request" }, 400);
 });
 
@@ -35,7 +36,7 @@ const idOf = (v: string) => (Number.isInteger(Number(v)) ? Number(v) : null);
 app.get("/lists", async (c) => c.json(await allLists()));
 
 app.post("/lists", async (c) => {
-  const body = NewListSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, NewListSchema);
   return body.success
     ? c.json(await createList(body.data.name), 201)
     : c.json({ error: "give the list a name" }, 400);
@@ -56,7 +57,7 @@ app.delete("/lists/:id", async (c) => {
 
 app.post("/lists/:id/members", async (c) => {
   const id = idOf(c.req.param("id"));
-  const body = MembersSchema.safeParse(await c.req.json().catch(() => null));
+  const body = await parseBody(c, MembersSchema);
   if (id === null || !body.success) return c.json({ error: "invalid request" }, 400);
   return (await addMembers(id, body.data.personIds))
     ? c.json({ ok: true })

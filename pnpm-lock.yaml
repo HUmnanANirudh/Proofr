@@ -285,22 +285,6 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(supports-color@7.2.0)
 
-  packages/llm:
-    dependencies:
-      zod:
-        specifier: ^3.23.0
-        version: 3.25.76
-    devDependencies:
-      '@coldmail/config':
-        specifier: workspace:*
-        version: link:../config
-      '@types/node':
-        specifier: ^22.0.0
-        version: 22.20.7
-      vitest:
-        specifier: ^2.0.0
-        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(supports-color@7.2.0)
-
   packages/shared:
     dependencies:
       '@hono/node-server':
@@ -344,9 +328,6 @@ importers:
       '@coldmail/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@coldmail/llm':
-        specifier: workspace:*
-        version: link:../../packages/llm
       '@coldmail/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -356,9 +337,6 @@ importers:
       hono:
         specifier: ^4.6.0
         version: 4.13.23
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
     devDependencies:
       '@coldmail/config':
         specifier: workspace:*
@@ -446,9 +424,6 @@ importers:
       '@coldmail/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@coldmail/llm':
-        specifier: workspace:*
-        version: link:../../packages/llm
       '@coldmail/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -464,9 +439,6 @@ importers:
       unpdf:
         specifier: ^2.2.3
         version: 2.2.3
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
     devDependencies:
       '@coldmail/config':
         specifier: workspace:*

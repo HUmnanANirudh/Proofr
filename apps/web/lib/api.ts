@@ -5,15 +5,9 @@ export const jsonInit = (method: string, body?: unknown): RequestInit => ({
   body: body === undefined ? undefined : JSON.stringify(body),
 });
 
-export async function callApi<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<{ data: T; headers: Headers }> {
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
-  return { data: body as T, headers: res.headers };
+  return body as T;
 }
-
-export const api = async <T>(path: string, init?: RequestInit) =>
-  (await callApi<T>(path, init)).data;

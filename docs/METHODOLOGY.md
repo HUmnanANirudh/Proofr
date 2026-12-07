@@ -13,7 +13,7 @@ Weighted sum, 0-100: same college 30, shared past employer 25, sector match 15, 
 Sources are public and used within their terms: the open yc-oss dataset, YC company pages, Wikipedia summaries and each company's own site. Selection criteria (D-016): India HQ, active, early stage, hiring or recently funded. LinkedIn is stored only as a link.
 - **Companies:** 154 active, India-HQ companies (plus the non-YC set below) from the open yc-oss dataset (D-024). HQ means the first listed location ends in "India". Each row keeps its YC page as `source_url`.
 - **Founders:** 289 active founders read from the public YC company pages (robots.txt allows `/companies/<slug>`; 1 request per second, identifying user agent). LinkedIn is stored only as a link, never scraped (D-011).
-- **Backgrounds:** schools and past employers are derived from founder bios by narrow regexes: 76 of 289 founders have a school and 43 have a past employer. Most bios are short or empty, so the college and employer signals fire for few people. Hand curation or an LLM pass would raise this.
+- **Backgrounds:** schools and past employers are derived from founder bios by narrow regexes: 76 of 289 founders have a school and 43 have a past employer. Most bios are short or empty, so the college and employer signals fire for few people. Hand curation would raise this.
 - **Non-YC startups:** 15 well-known companies and 19 founders (D-028). Names are hand-picked; description, bio and background come only from each Wikipedia summary, which is the `source_url`, and a founder is kept only if their summary mentions the company. About 20 candidates were dropped because no matching page was found. Entrackr was considered and rejected because its terms forbid automated collection (D-029).
 - **Not done:** the hand-checked 100-startup curation (D-015, D-016). The data is mostly "YC India, active", not "startups you would want to join".
 
@@ -58,11 +58,11 @@ Resumes live as local files (`storage/resumes/<user>/<id>.pdf` plus an index) be
 Each draft uses the default resume, none, or a chosen one. The explorer lets a user filter all founders by sector, stage, city and hiring and shows only
 an email status badge; the address appears once a founder is on one of the user's lists, and a list can be drafted in one step.
 
-## The LLM is optional
-Groq or Ollama can extract the CV and write drafts; `LLM_PROVIDER=template` (or any failure or a 8 s timeout) falls back to regex extraction and a template. Drafts must be 80-120 words and only use shared facts, with a test for every tone.
+## No LLM
+No model is called anywhere, so there are no API keys and no per-email cost. The CV is read with regexes and a skill list, and the user corrects the profile by hand (every field is editable). Drafts come from a template in three tones that states only facts both sides share, lands at 80-120 words, and is edited by the user; the deliverability check then scores it. Ranking is a weighted sum with a reason per signal. We tried a 0.5B model in the browser: it was a 786 MB download, ignored the facts, invented a name and overran the word limit, so it was dropped.
 
 ## Testing
 Unit tests per package (scoring, safe mode, templates, parsers, merge tags and deliverability rules, the slot planner, the dispatcher with SAFE_MODE, storage and resumes, explore filters, admin auth and CSV) and pytest for the scraper (extraction, robots.txt, verification) plus `apps/web/e2e/flow.e2e.ts`: 12 HTTP tests over the running app covering PDF upload, profile save, ranking (including change on profile change), drafting, editing, regeneration, the safe-mode send guard, the tracker and all four screens.
 
 ## Trade-offs and next steps
-Free and simple over broad: YC only, keyword sector match, manual tracker status, no auth (D-007). Next: curate non-YC startups, add an LLM pass to extract founder backgrounds, measure address accuracy against published emails, move the database near the users, deploy.
+Free and simple over broad: YC only, keyword sector match, manual tracker status, no auth (D-007). Next: curate non-YC startups, measure address accuracy against published emails, move the database near the users, deploy.

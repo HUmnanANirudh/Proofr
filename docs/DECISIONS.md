@@ -8,7 +8,7 @@ One line per decision: what, and why. **Open** items have a default the code alr
 - **D-002 Services with one-deploy fallback:** four Hono services, each exporting `app`; `SERVICES_MODE=inprocess` mounts them in Next, `remote` runs them separately. Real boundaries without four deploys.
 - **D-003 Contracts:** zod schemas in `packages/shared`, validated on both sides.
 - **D-004 Database:** Neon Postgres + Drizzle (`postgres` driver). Free, serverless, branching. In Singapore, about 0.15 s per call (D-027).
-- **D-005 Ranking is deterministic, not an LLM:** weighted signals with reason labels. Explainable, fast, free, testable. The LLM only extracts and writes.
+- **D-005 Ranking is deterministic, not an LLM:** weighted signals with reason labels. Explainable, fast, free, testable. No model writes or extracts (D-037).
 - **D-026 No embeddings:** sector and skills match by tag and keyword overlap through a synonym map. Exact tags are as accurate at this size and need no model. The unused `embedding` column is dropped in migration 0006.
 - **D-027 Neon in Singapore** (about 95 ms round trip). Set Vercel functions to the same region when deploying.
 - **D-030 Design:** one shared set of UI components, a stepper as the only navigation.
@@ -36,9 +36,12 @@ One line per decision: what, and why. **Open** items have a default the code alr
 - **D-021 / D-035 Resumes:** local files (D-025) with a default and a per-draft choice (default, none, or a specific one); the PDF is attached as `Resume.pdf`; scheduling copies the file key into `send_jobs`; a missing file fails the send visibly.
 - **D-025 Storage:** Neon for structured data; resumes as local files through `packages/storage` (one interface, S3 or R2 can replace it). Drafts still live in Postgres.
 
+## No LLM
+
+- **D-037 No LLM (supersedes D-012):** drafts are deterministic templates and the CV is read by rules; users edit both. No keys, no cost, no latency, and nothing leaves the machine. A 0.5B in-browser model was tested and failed (786 MB, invented facts, ignored length); a local Ollama model would work but adds a daemon and a multi-GB download for a modest gain over the template.
+
 ## Open
 
-- **D-012 LLM provider:** default Groq free tier (Llama 3.3 70B) with Ollama and the template as fallbacks. For zero keys set `LLM_PROVIDER=ollama`.
 - **D-013 Test-send transport:** default Ethereal; a Gmail app password to yourself for the demo video.
 - **D-015 / D-016 Curated database size and selection:** default about 100 startups and 150 founders, India HQ, active, early stage; today the data is "YC India, active" plus 15 Wikipedia companies.
 - **D-017 Deployment:** see the deployment brainstorm in the conversation; the app is local-first because of port 25 and local file storage.
