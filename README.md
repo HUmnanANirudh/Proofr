@@ -89,10 +89,3 @@ Ranking is a deterministic weighted sum with a label for every matched signal, n
 - **Backgrounds are thin:** schools and past employers are parsed from short bios, so most founders have none.
   Rankings lean on sector, hiring and title until the data is curated.
 - **Emails:** 295 of 307 founders were probed over SMTP: 79 valid, 170 catch-all (not confirmable by probing), 12 invalid, 46 inconclusive (`data/email_report.md`). Accuracy against published addresses was not measured.
-- **Not done:** deployment (S8), the demo video, and the hand-curated 100-startup list.
-- **Sources:** Entrackr is not used. Its terms forbid automated collection (D-029).
-
-## Working on it
-
-`PROGRESS.md` says what is done, `PLAN.md` and `PHASE2.md` have the stages, `ARCHITECTURE.md` the contracts, and
-`CLAUDE.md` the rules for an AI coding tool: no secrets in the repo, SAFE_MODE stays on, no scraping against a site's terms.
