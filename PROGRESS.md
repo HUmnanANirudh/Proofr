@@ -2,7 +2,7 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0–S7, S9–S11 built · **Next:** S12 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
+**Now:** S0–S7, S9–S12 built · **Next:** S13 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
 
 ## Stages
 
@@ -16,7 +16,7 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [x] S7 outreach-svc + tracker
 - [ ] S8 Deploy
 - [x] S11 Python scraper-svc (replaces S3 if S3 isn't done)
-- [ ] S12 Mail editor + templates + deliverability check
+- [x] S12 Mail editor + templates + deliverability check
 - [ ] S13 Scheduler + dispatcher
 - [ ] S14 Resume library
 - [ ] S15 Admin panel
@@ -54,3 +54,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### Polish + prune — 2026-12-06 · built: Neon moved to Singapore (D-027, ~95 ms round trip, e2e 99 s -> 19 s); 15 non-YC companies / 19 founders from Wikipedia (D-028); keyboard shortcuts (J/K/E/S) and drag-and-drop; humane redesign (D-030); shared `createService`/`serve`, `ui/` components, `lib/api.ts`; removed sidebar, 6 duplicate loading/error files, 4 duplicate health tests, fake seed, PROMPT.md, unused deps · skipped: Entrackr (its terms forbid automated collection, D-029); S8 deploy; demo video · risks: set Vercel functions region to Singapore when deploying; old us-east-2 Neon project still exists · next: deploy, record the demo
 
 ### S11 — 2026-12-07 · built: `services/scraper-svc` (Python 3.12, uv, ruff, pytest): robots.txt-first polite crawler, founder/email extraction, pattern inference, MX + RCPT-probe verifier with catch-all detection, FastAPI (`/jobs`, `/jobs/:id`, `/health`) and Typer CLI (`crawl`, `verify`, `ingest-yc`, `report`, `serve`); `scrape_jobs` + `scrape_results` staging tables (migration 0001, applied to Neon); 14 tests; D-031, D-032. Real run: 30 domains (`data/domains.txt`), 25 robots.txt read, 38 founders staged; SMTP verify: 11 valid, 15 catch-all, 0 invalid, 12 unknown; `data/email_report.md` regenerated · skipped: LLM cleanup of extracted names (optional); crawler only finds founders where company sites list them (21 of 30 domains yielded results); staging is not yet read by the admin panel (S15); stale `embedding` column still in schema (D-026) · risks: probing from a home IP can hurt its reputation, keep volumes low; `pnpm typecheck`/`test` now need `uv` installed · next: S12 mail editor
+
+### S12 — 2026-12-07 · built: merge tags (`{{first_name}}`, `{{company}}`, `{{shared_fact}}`, `{{my_name}}`) with live preview; rule-based deliverability check (8 rules, score /100) in `packages/shared/mail.ts`; templates table (migration 0002) + `/templates` routes in compose-svc; template bar (use/save/duplicate/delete); 3 s autosave with flush on switching person; tags filled in for good on send; 3 new tests · skipped: TipTap and bold/link formatting (D-033); attachment rule has no input until S14; deliverability is advisory and doesn't block sending · risks: autosave keeps raw tags, so an unsent draft reloads with `{{tags}}`; the UI was checked over HTTP (templates API, review page renders) but not clicked through in a browser · next: S13 scheduler

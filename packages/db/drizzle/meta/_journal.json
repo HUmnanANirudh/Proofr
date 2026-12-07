@@ -15,6 +15,13 @@
       "when": 1796613026982,
       "tag": "0001_icy_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796614750064,
+      "tag": "0002_wooden_thundra",
+      "breakpoints": true
     }
   ]
 }

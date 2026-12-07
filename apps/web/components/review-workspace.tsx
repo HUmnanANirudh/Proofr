@@ -4,13 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import {
   DraftSchema,
   SendResultSchema,
+  deliverability,
+  renderMerge,
   wordCount,
   type Draft,
+  type MergeContext,
   type PersonListItem,
+  type Template,
   type Tone,
 } from "@coldmail/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { CheckPanel, Preview, TemplateBar } from "@/components/mail-tools";
 import { Chip, Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -27,15 +32,22 @@ const Key = ({ k }: { k: string }) => (
 export function ReviewWorkspace({
   people,
   drafts: initial,
+  templates: initialTemplates,
+  myName,
 }: {
   people: PersonListItem[];
   drafts: Draft[];
+  templates: Template[];
+  myName: string;
 }) {
   const [drafts, setDrafts] = useState<Record<number, Draft>>(
     Object.fromEntries(initial.map((d) => [d.personId, d])),
   );
   const [activeId, setActiveId] = useState(people[0]?.id);
   const [tone, setTone] = useState<Tone>("warm");
+  const [templates, setTemplates] = useState(initialTemplates);
+  const [dirty, setDirty] = useState(false);
+  const [autosave, setAutosave] = useState("");
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const person = people.find((p) => p.id === activeId);
@@ -59,9 +71,45 @@ export function ReviewWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const subject = d?.subject;
+  const body = d?.body;
+  const draftId = d?.id;
+  // Autosave 3 s after the last keystroke. It stores the text as typed, tags and all.
+  useEffect(() => {
+    if (!dirty || draftId === undefined || subject === undefined || body === undefined) return;
+    setAutosave("Saving…");
+    const t = setTimeout(async () => {
+      try {
+        await api(`/compose/drafts/${draftId}`, jsonInit("PUT", { subject, body }));
+        setDirty(false);
+        setAutosave("Saved");
+      } catch {
+        setAutosave("Autosave failed. Use Save changes.");
+      }
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [dirty, draftId, subject, body]);
+
   if (!person || !d) return null;
 
-  const edit = (patch: Partial<Draft>) => setDrafts({ ...drafts, [person.id]: { ...d, ...patch } });
+  const firstFact = d.factsUsed.find((f) => !f.startsWith(`${person.company.name}:`)) ?? "";
+  const ctx: MergeContext = {
+    first_name: person.name.split(" ")[0] ?? person.name,
+    company: person.company.name,
+    shared_fact: firstFact,
+    my_name: myName,
+  };
+  const filled = { subject: renderMerge(d.subject, ctx), body: renderMerge(d.body, ctx) };
+  const check = deliverability({
+    ...filled,
+    firstName: ctx.first_name,
+    sharedFact: firstFact,
+  });
+
+  const edit = (patch: Partial<Draft>) => {
+    setDirty(true);
+    setDrafts({ ...drafts, [person.id]: { ...d, ...patch } });
+  };
   const put = (next: Draft) => setDrafts({ ...drafts, [person.id]: next });
   const run = async (name: string, fn: () => Promise<string>) => {
     setBusy(name);
@@ -73,12 +121,10 @@ export function ReviewWorkspace({
     }
     setBusy("");
   };
-  const persist = async () =>
-    put(
-      DraftSchema.parse(
-        await api(`/compose/drafts/${d.id}`, jsonInit("PUT", { subject: d.subject, body: d.body })),
-      ),
-    );
+  const persist = async (text: { subject: string; body: string } = d) => {
+    put(DraftSchema.parse(await api(`/compose/drafts/${d.id}`, jsonInit("PUT", text))));
+    setDirty(false);
+  };
 
   const save = () =>
     run("save", async () => {
@@ -92,16 +138,27 @@ export function ReviewWorkspace({
           await api("/compose/compose/draft", jsonInit("POST", { personId: person.id, tone })),
         ),
       );
+      setDirty(false);
       return `Rewritten in a ${tone} tone.`;
     });
   const send = () =>
     run("send", async () => {
-      await persist(); // never send an unsaved edit; a failed save aborts the send
+      await persist(filled); // merge tags are filled in for good; a failed save aborts the send
       const r = SendResultSchema.parse(
         await api("/outreach/outreach/send", jsonInit("POST", { draftId: d.id })),
       );
       return `Sent to ${r.deliveredTo}${r.safeMode ? " (your test address; the founder wasn't emailed)" : ""}.${r.previewUrl ? ` Preview: ${r.previewUrl}` : ""}`;
     });
+
+  const select = (id: number) => {
+    if (dirty) {
+      // Flush the pending autosave before the editor switches to someone else.
+      void api(`/compose/drafts/${d.id}`, jsonInit("PUT", { subject: d.subject, body: d.body }));
+      setDirty(false);
+    }
+    setActiveId(id);
+    setMsg(null);
+  };
 
   keys.current = {
     move: (by) => {
@@ -109,10 +166,7 @@ export function ReviewWorkspace({
         people[
           Math.min(people.length - 1, Math.max(0, people.findIndex((p) => p.id === activeId) + by))
         ];
-      if (next) {
-        setActiveId(next.id);
-        setMsg(null);
-      }
+      if (next) select(next.id);
     },
     send: () => {
       if (busy === "") void send();
@@ -127,10 +181,7 @@ export function ReviewWorkspace({
         {people.map((p) => (
           <li key={p.id}>
             <button
-              onClick={() => {
-                setActiveId(p.id);
-                setMsg(null);
-              }}
+              onClick={() => select(p.id)}
               aria-current={p.id === activeId}
               className={cn(
                 "flex w-full flex-col px-4 py-3 text-left transition-colors hover:bg-foreground/5",
@@ -184,6 +235,15 @@ export function ReviewWorkspace({
           />
         </Field>
 
+        <Preview {...filled} />
+        <CheckPanel result={check} />
+        <TemplateBar
+          templates={templates}
+          onTemplates={setTemplates}
+          current={{ subject: d.subject, body: d.body }}
+          onUse={(t) => edit({ subject: t.subject, body: t.body })}
+        />
+
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" disabled={busy !== ""} onClick={save}>
             {busy === "save" ? "Saving…" : "Save changes"}
@@ -202,6 +262,11 @@ export function ReviewWorkspace({
             {busy === "send" ? "Sending…" : "Send me a test"}
           </Button>
         </div>
+        {autosave && (
+          <p className="text-xs text-muted" aria-live="polite">
+            {autosave}
+          </p>
+        )}
         {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
         <p className="text-xs text-muted">
           Shortcuts: <Key k="J" /> <Key k="K" /> move between people · <Key k="E" /> edit the

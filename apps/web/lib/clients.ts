@@ -5,17 +5,21 @@ import {
   PersonDetailSchema,
   PersonListItemSchema,
   RankedPersonSchema,
+  TemplateSchema,
+  UserProfileSchema,
   type BoardCard,
   type Draft,
   type PersonDetail,
   type PersonListItem,
   type RankedPerson,
+  type Template,
+  type UserProfile,
 } from "@coldmail/shared";
 import { z } from "zod";
 import { forward } from "./services";
 
 async function call<T>(
-  svc: "match" | "compose" | "outreach",
+  svc: "profile" | "match" | "compose" | "outreach",
   path: string,
   schema: z.ZodType<T>,
   init?: RequestInit,
@@ -44,4 +48,22 @@ export const getDrafts = (): Promise<Draft[]> => call("compose", "/drafts", z.ar
 
 export async function getBoard(): Promise<BoardCard[]> {
   return Object.values(await call("outreach", "/outreach/board", BoardSchema)).flat();
+}
+
+export const getTemplates = (): Promise<Template[]> =>
+  call("compose", "/templates", z.array(TemplateSchema));
+export async function getProfile(): Promise<UserProfile> {
+  try {
+    return UserProfileSchema.parse(await call("profile", "/profile", z.unknown()));
+  } catch {
+    return {
+      name: "",
+      education: [],
+      companies: [],
+      skills: [],
+      interests: [],
+      targetRoles: [],
+      sectors: [],
+    }; // no profile yet is fine here
+  }
 }

@@ -94,12 +94,7 @@ export const outreachEvents = pgTable("outreach_events", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const scrapeJobStatus = pgEnum("scrape_job_status", [
-  "queued",
-  "running",
-  "done",
-  "failed",
-]);
+export const scrapeJobStatus = pgEnum("scrape_job_status", ["queued", "running", "done", "failed"]);
 export const scrapeReview = pgEnum("scrape_review", ["pending", "approved", "rejected"]);
 
 export const scrapeJobs = pgTable("scrape_jobs", {
@@ -128,4 +123,13 @@ export const scrapeResults = pgTable("scrape_results", {
   confidence: integer("confidence").notNull().default(0),
   sourceUrl: text("source_url").notNull(),
   review: scrapeReview("review").notNull().default("pending"),
+});
+
+export const templates = pgTable("templates", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().default(1), // the seeded demo user (D-018)
+  name: text("name").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });

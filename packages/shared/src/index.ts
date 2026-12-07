@@ -6,3 +6,4 @@ export * from "./scoring";
 export * from "./compose";
 export * from "./outreach";
 export * from "./service";
+export * from "./mail";

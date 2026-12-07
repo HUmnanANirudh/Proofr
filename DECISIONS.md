@@ -131,3 +131,9 @@ no-SMTP fallback until S15 reads staging.
 **D-032 — Robots.txt handling in the crawler** · DECIDED (Mon 7 Dec)
 robots.txt is fetched before any page. 4xx = no rules (allowed); 5xx or unreachable = skip the site (RFC 9309);
 each disallowed path is logged. Why: the brief's "respect the terms" rule, and a skipped site costs nothing.
+
+
+**D-033 — S12 editor is a plain textarea, templates carry a demo user_id** · DECIDED (Mon 7 Dec)
+TipTap is skipped (Phase 2 cut line 4): a textarea with merge tags, live preview and the deliverability check
+keeps the email plain text, as D-019 prefers. Autosave stores the text as typed (tags unfilled); tags are filled in
+for good when the draft is sent. `templates.user_id` defaults to 1, the demo user (D-018), with no `users` table yet.
