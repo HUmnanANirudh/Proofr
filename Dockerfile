@@ -12,4 +12,4 @@ RUN pnpm --filter @proofr/web build
 
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["sh", "docker/start.sh"]
+CMD ["bash", "docker/start.sh"]
