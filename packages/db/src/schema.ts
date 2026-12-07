@@ -4,6 +4,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -172,3 +173,22 @@ export const sendingSettings = pgTable("sending_settings", {
   minGapS: integer("min_gap_s").notNull(),
   maxGapS: integer("max_gap_s").notNull(),
 });
+
+export const lists = pgTable("lists", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().default(1),
+  name: text("name").notNull(),
+});
+
+export const listMembers = pgTable(
+  "list_members",
+  {
+    listId: integer("list_id")
+      .notNull()
+      .references(() => lists.id, { onDelete: "cascade" }),
+    personId: integer("person_id")
+      .notNull()
+      .references(() => people.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.listId, t.personId] })],
+);

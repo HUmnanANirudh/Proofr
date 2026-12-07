@@ -4,6 +4,8 @@ import {
   DraftSchema,
   PersonDetailSchema,
   PersonListItemSchema,
+  ExploreResultSchema,
+  ListSchema,
   RankedPersonSchema,
   ResumeSchema,
   SendJobSchema,
@@ -14,6 +16,8 @@ import {
   type Draft,
   type PersonDetail,
   type PersonListItem,
+  type ExploreResult,
+  type List,
   type RankedPerson,
   type Resume,
   type SendJob,
@@ -81,3 +85,7 @@ export const getSettings = async (): Promise<Settings> =>
 
 export const getResumes = async (): Promise<Resume[]> =>
   z.array(ResumeSchema).parse(await call("profile", "/resumes", z.unknown()));
+
+export const getExplore = async (): Promise<ExploreResult> =>
+  ExploreResultSchema.parse(await call("match", "/explore", z.unknown()));
+export const getLists = (): Promise<List[]> => call("match", "/lists", z.array(ListSchema));
