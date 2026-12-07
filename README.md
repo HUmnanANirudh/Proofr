@@ -88,7 +88,7 @@ Ranking is a deterministic weighted sum with a label for every matched signal, n
   companies and 19 founders from Wikipedia. Every record keeps a `source_url`. LinkedIn is stored as a link only.
 - **Backgrounds are thin:** schools and past employers are parsed from short bios, so most founders have none.
   Rankings lean on sector, hiring and title until the data is curated.
-- **Emails:** see `data/email_report.md` and the methodology for what was verified over SMTP and what is still a pattern guess.
+- **Emails:** 295 of 307 founders were probed over SMTP: 79 valid, 170 catch-all (not confirmable by probing), 12 invalid, 46 inconclusive (`data/email_report.md`). Accuracy against published addresses was not measured.
 - **Not done:** deployment (S8), the demo video, and the hand-curated 100-startup list.
 - **Sources:** Entrackr is not used. Its terms forbid automated collection (D-029).
 
