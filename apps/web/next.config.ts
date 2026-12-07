@@ -15,6 +15,7 @@ const config: NextConfig = {
     "@coldmail/match-svc",
     "@coldmail/compose-svc",
     "@coldmail/outreach-svc",
+    "@coldmail/storage",
   ],
 };
 
