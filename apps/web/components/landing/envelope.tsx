@@ -4,7 +4,7 @@ export function Envelope() {
     <div
       className="group relative aspect-[5/7] w-[min(80vw,31rem)]"
       role="img"
-      aria-label="An example Coldmail letter in its envelope"
+      aria-label="An example Proofr letter in its envelope"
     >
       {/* back of the envelope, visible around the letter */}
       <div className="absolute inset-x-0 bottom-0 top-[18%] rounded-lg bg-[#e7e3dd]" />

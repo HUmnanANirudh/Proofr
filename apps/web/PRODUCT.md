@@ -33,7 +33,7 @@ The flow has five steps in order: About you, People, Drafts, Schedule, Conversat
 
 ## Brand Commitments
 
-Product name in the UI is "Coldmail" (repo name "Coldmail India"). Voice is plain, calm and human, for example "We couldn't load this page. Your work is safe." Not growth-marketing. The admin area is a separate operator surface and should read as a tool, not as part of the user flow.
+Product name in the UI is "Proofr" (repo name "Proofr"). Voice is plain, calm and human, for example "We couldn't load this page. Your work is safe." Not growth-marketing. The admin area is a separate operator surface and should read as a tool, not as part of the user flow.
 
 ## Evidence on Hand
 

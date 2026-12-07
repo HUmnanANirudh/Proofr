@@ -7,7 +7,7 @@ import { createStorage } from "./storage";
 
 const pdf = (n: number) => new TextEncoder().encode(`%PDF-1.4 resume ${n}`);
 let dir: string;
-beforeEach(async () => void (dir = await mkdtemp(join(tmpdir(), "coldmail-"))));
+beforeEach(async () => void (dir = await mkdtemp(join(tmpdir(), "proofr-"))));
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 describe("storage", () => {

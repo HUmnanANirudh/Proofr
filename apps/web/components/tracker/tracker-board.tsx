@@ -61,7 +61,7 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                   void patch(id, { status: key });
               }}
               className={cn(
-                "min-h-40 space-y-3 rounded-xl bg-foreground/[0.04] p-3 transition-colors duration-150",
+                "min-h-40 space-y-3 rounded-xl bg-foreground/4 p-3 transition-colors duration-150",
                 over === key && "bg-primary-soft ring-2 ring-primary/40",
               )}
             >

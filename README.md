@@ -1,4 +1,4 @@
-# Coldmail India
+# Proofr
 
 Warm outreach to Indian startup founders. You add your background, it ranks founders by what you
 have in common with them, writes a short personal email to each one, sends a **test to yourself**,

@@ -6,7 +6,7 @@ export async function summary(title: string): Promise<Summary | null> {
     `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
     {
       headers: {
-        "User-Agent": "coldmail-student-project (reads public Wikipedia summaries, 1 req/s)",
+        "User-Agent": "proofr-student-project (reads public Wikipedia summaries, 1 req/s)",
       },
     },
   );

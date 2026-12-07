@@ -10,7 +10,7 @@ export function Hero() {
           Write to founders you actually have something in common with.
         </h1>
         <p className="mt-6 max-w-[24rem] text-pretty text-lg text-foreground">
-          Coldmail ranks founders by what you share and writes each email from those facts.
+          Proofr ranks founders by what you share and writes each email from those facts.
         </p>
         <Link href="/onboarding" className={`${buttonClass()} mt-8`}>
           Start with your CV

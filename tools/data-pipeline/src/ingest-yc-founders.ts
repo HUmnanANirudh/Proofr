@@ -6,7 +6,7 @@ import type { CsvRow } from "./yc";
 
 // ycombinator.com/robots.txt allows /companies/<slug> (only /companies?* is disallowed). One request per second.
 const DELAY_MS = 1000;
-const HEADERS = { "User-Agent": "coldmail-student-project (public YC company pages, 1 req/s)" };
+const HEADERS = { "User-Agent": "proofr-student-project (public YC company pages, 1 req/s)" };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const companies = parse(

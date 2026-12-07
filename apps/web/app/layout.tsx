@@ -11,7 +11,7 @@ const hedvig = Hedvig_Letters_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Coldmail",
+  title: "Proofr",
   description: "Warm outreach to Indian startup founders",
 };
 

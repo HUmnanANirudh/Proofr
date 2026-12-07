@@ -5,7 +5,7 @@ import socket
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-USER_AGENT = f"ColdmailResearchBot/0.1 (+{os.environ.get('SCRAPER_CONTACT', 'research project')})"
+USER_AGENT = f"ProofrResearchBot/0.1 (+{os.environ.get('SCRAPER_CONTACT', 'research project')})"
 PAGES = ["/", "/about", "/team", "/company", "/contact", "/careers", "/press"]
 MAX_PAGES = 8
 PAGE_DELAY_S = 1.0  # 1 request per second per domain

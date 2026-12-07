@@ -31,7 +31,7 @@ export async function sendMail(msg: {
   attachments?: { filename: string; content: Buffer }[];
 }): Promise<{ previewUrl?: string }> {
   const t = await getTransport();
-  const info = await t.sendMail({ from: process.env.GMAIL_USER ?? "coldmail@example.com", ...msg });
+  const info = await t.sendMail({ from: process.env.GMAIL_USER ?? "proofr@example.com", ...msg });
   const previewUrl = nodemailer.getTestMessageUrl(info);
   return previewUrl ? { previewUrl } : {};
 }
