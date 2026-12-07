@@ -34,7 +34,7 @@ const values = rows.flatMap((r) => {
           bio: r.bio || null,
           education: schoolsFromBio(r.bio),
           pastCompanies: companiesFromBio(r.bio),
-          linkedinUrl: r.linkedin_url || null, // stored as a link only (D-011)
+          linkedinUrl: r.linkedin_url || null, // stored as a link only
           sourceUrls: [r.company_source_url],
         },
       ]

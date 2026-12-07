@@ -23,7 +23,7 @@ export const SettingsSchema = z
   .refine((s) => s.minGapS <= s.maxGapS, { message: "min gap must not exceed max gap" });
 export type Settings = z.infer<typeof SettingsSchema>;
 
-/** D-034 defaults: Tue-Thu, 09:30-11:30 recipient time, 20 a day, 3-8 minutes apart. */
+/** Defaults: Tue-Thu, 09:30-11:30 recipient time, 20 a day, 3-8 minutes apart. */
 export const DEFAULT_SETTINGS: Settings = {
   timezone: "Asia/Kolkata",
   days: [2, 3, 4],

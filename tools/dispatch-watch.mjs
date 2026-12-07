@@ -1,4 +1,4 @@
-// Local worker (D-020): asks the app to send due emails every 30 s. SAFE_MODE still applies there.
+// Local worker: asks the app to send due emails every 30 s. SAFE_MODE still applies there.
 const base = process.env.APP_URL ?? "http://localhost:3000";
 const secret = process.env.CRON_SECRET;
 if (!secret) {

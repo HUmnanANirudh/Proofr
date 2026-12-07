@@ -6,19 +6,19 @@ Pick people by what you share with them, write a short factual email, send a tes
 ## Architecture
 Turborepo + pnpm monorepo. Next.js 16 web app and four small Hono services (`profile`, `match`, `compose`, `outreach`), each exporting its `app`. `SERVICES_MODE=inprocess` mounts them inside Next route handlers (one deploy); `remote` proxies to each service over HTTP. Contracts are zod schemas in `packages/shared`; services never import each other. Data lives in Neon Postgres via Drizzle.
 
-## Ranking (deterministic, D-005)
-Weighted sum, 0-100: same college 30, shared past employer 25, sector match 15, skills fit 10, same city or hometown 10, company hiring 5, founder/C-level title 5. Each matched signal becomes a label ("Both IIT Delhi", "Ex-Razorpay like you"). Sector matching is by keyword (D-026: no embeddings). The scoring is pure code with unit tests.
+## Ranking (deterministic)
+Weighted sum, 0-100: same college 30, shared past employer 25, sector match 15, skills fit 10, same city or hometown 10, company hiring 5, founder/C-level title 5. Each matched signal becomes a label ("Both IIT Delhi", "Ex-Razorpay like you"). Sector matching is by keyword, with no embeddings. The scoring is pure code with unit tests.
 
 ## Database of startups
-Sources are public and used within their terms: the open yc-oss dataset, YC company pages, Wikipedia summaries and each company's own site. Selection criteria (D-016): India HQ, active, early stage, hiring or recently funded. LinkedIn is stored only as a link.
-- **Companies:** 154 active, India-HQ companies (plus the non-YC set below) from the open yc-oss dataset (D-024). HQ means the first listed location ends in "India". Each row keeps its YC page as `source_url`.
-- **Founders:** 289 active founders read from the public YC company pages (robots.txt allows `/companies/<slug>`; 1 request per second, identifying user agent). LinkedIn is stored only as a link, never scraped (D-011).
+Sources are public and used within their terms: the open yc-oss dataset, YC company pages, Wikipedia summaries and each company's own site. Selection criteria: India HQ, active, early stage, hiring or recently funded. LinkedIn is stored only as a link.
+- **Companies:** 154 active, India-HQ companies (plus the non-YC set below) from the open yc-oss dataset. HQ means the first listed location ends in "India". Each row keeps its YC page as `source_url`.
+- **Founders:** 289 active founders read from the public YC company pages (robots.txt allows `/companies/<slug>`; 1 request per second, identifying user agent). LinkedIn is stored only as a link, never scraped.
 - **Backgrounds:** schools and past employers are derived from founder bios by narrow regexes: 76 of 289 founders have a school and 43 have a past employer. Most bios are short or empty, so the college and employer signals fire for few people. Hand curation would raise this.
-- **Non-YC startups:** 15 well-known companies and 19 founders (D-028). Names are hand-picked; description, bio and background come only from each Wikipedia summary, which is the `source_url`, and a founder is kept only if their summary mentions the company. About 20 candidates were dropped because no matching page was found. Entrackr was considered and rejected because its terms forbid automated collection (D-029).
-- **Not done:** the hand-checked 100-startup curation (D-015, D-016). The data is mostly "YC India, active", not "startups you would want to join".
+- **Non-YC startups:** 15 well-known companies and 19 founders. Names are hand-picked; description, bio and background come only from each Wikipedia summary, which is the `source_url`, and a founder is kept only if their summary mentions the company. About 20 candidates were dropped because no matching page was found. Entrackr was considered and rejected because its terms forbid automated collection.
+- **Not done:** the hand-checked 100-startup curation. The data is mostly "YC India, active", not "startups you would want to join".
 
 ## Founder emails
-`services/scraper-svc` (Python, run locally because SMTP probing needs outbound port 25, D-010) does the work: MX lookup and provider detection, then five address patterns ordered by how often founders use them (`first@` 45%, `first.last` 20%, then `firstlast`, `flast`, `f.last`), an SMTP `RCPT TO` probe (never `DATA`, so nothing is delivered) throttled to 1 probe per domain per 2 s, and a random-address probe to detect catch-all domains. Confidence: valid 90, catch-all with a known company pattern 70, catch-all with a guessed pattern 45, unknown 20, no MX or rejected 0. A 4xx reply never counts as a rejection (greylisting). `scraper verify --people` stages every founder already in the database; results wait in the admin review queue before they replace the stored addresses.
+`services/scraper-svc` (Python, run locally because SMTP probing needs outbound port 25) does the work: MX lookup and provider detection, then five address patterns ordered by how often founders use them (`first@` 45%, `first.last` 20%, then `firstlast`, `flast`, `f.last`), an SMTP `RCPT TO` probe (never `DATA`, so nothing is delivered) throttled to 1 probe per domain per 2 s, and a random-address probe to detect catch-all domains. Confidence: valid 90, catch-all with a known company pattern 70, catch-all with a guessed pattern 45, unknown 20, no MX or rejected 0. A 4xx reply never counts as a rejection (greylisting). `scraper verify --people` stages every founder already in the database; results wait in the admin review queue before they replace the stored addresses.
 
 **Measured (7 Dec, port 25 open):** 295 of 307 founders probed, 12 have no MX. 79 `valid` (25.7%), 170 `catch_all` (55.4%), 12 `invalid` (3.9%), 46 `unknown` (15.0%, greylisted or inconclusive). By provider: Google 257, Microsoft 16, other 22. More than half of the domains accept every address, so a probe cannot confirm those; they keep a pattern-based confidence and are the share to send to a paid finder such as Hunter. **Accuracy against published addresses was not measured** (it needs 15-20 founders who publish their own email). Live counts are on `/admin`.
 
@@ -50,7 +50,7 @@ Scheduling copies the subject, body and resume path into `send_jobs`. A planner 
 inside a window in the chosen timezone (default 09:30-11:30 IST), under a daily cap (default 20) and 3-8 minutes apart at random. A dispatcher
 claims due jobs with `FOR UPDATE SKIP LOCKED`, retries twice with backoff, and sends through the same SAFE_MODE-guarded path as a manual send. A
 reply cancels that person's queued jobs. What keeps it out of spam: sending from your own authenticated mailbox, low volume, human-like gaps,
-business-hours timing, plain text, no tracking pixels (D-009), no attachment by choice, real personalisation, an easy opt-out, and stopping on a reply.
+business-hours timing, plain text, no tracking pixels, no attachment by choice, real personalisation, an easy opt-out, and stopping on a reply.
 Check a real inbox-placement score with a tool such as mail-tester.com before sending to real people.
 
 ## Resumes, explorer and lists
@@ -65,4 +65,4 @@ No model is called anywhere, so there are no API keys and no per-email cost. The
 Unit tests per package (scoring, safe mode, templates, parsers, merge tags and deliverability rules, the slot planner, the dispatcher with SAFE_MODE, storage and resumes, explore filters, admin auth and CSV) and pytest for the scraper (extraction, robots.txt, verification) plus `apps/web/e2e/flow.e2e.ts`: 12 HTTP tests over the running app covering PDF upload, profile save, ranking (including change on profile change), drafting, editing, regeneration, the safe-mode send guard, the tracker and all four screens.
 
 ## Trade-offs and next steps
-Free and simple over broad: YC only, keyword sector match, manual tracker status, no auth (D-007). Next: curate non-YC startups, measure address accuracy against published emails, move the database near the users, deploy.
+Free and simple over broad: YC only, keyword sector match, manual tracker status, accounts only, no sign-in with a provider. Next: curate non-YC startups, measure address accuracy against published emails, move the database near the users, deploy.

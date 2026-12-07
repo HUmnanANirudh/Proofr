@@ -2,7 +2,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 
 let transport: Promise<Transporter> | undefined;
 
-/** Ethereal (a fake inbox) by default; a Gmail app password to yourself is optional (D-013). */
+/** Ethereal (a fake inbox) by default; a Gmail app password to yourself is optional. */
 function getTransport(): Promise<Transporter> {
   return (transport ??= (async () => {
     if (process.env.MAIL_TRANSPORT === "gmail") {

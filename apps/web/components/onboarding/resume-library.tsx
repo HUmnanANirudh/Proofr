@@ -2,7 +2,7 @@ import type { Resume } from "@proofr/shared";
 import { ApiButton } from "@/components/shared/api-button";
 import { Chip, EmptyState } from "@/components/ui/page";
 
-/** Several named PDFs, one default. Files stay on this machine (D-025). */
+/** Several named PDFs, one default. Files stay on this machine. */
 export function ResumeLibrary({ resumes }: { resumes: Resume[] }) {
   return (
     <section className="mt-10 max-w-2xl space-y-4">

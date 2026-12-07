@@ -54,7 +54,7 @@ The web app is the only door to the services. It verifies the cookie and forward
 
 ## Data model (Drizzle, Postgres on Neon)
 
-`companies`, `people`, `emails` (status valid | catch_all | invalid | unknown, confidence, mx_provider), `user_profile`, `drafts` (with `resume_id`), `templates`, `outreach_events`, `send_jobs`, `sending_settings`, `lists`, `list_members`, and the staging tables `scrape_jobs` and `scrape_results`. `accounts` holds the logins, and every per-user table (`user_profile`, `drafts`, `outreach_events`, `templates`, `send_jobs`, `sending_settings`, `lists`) carries a `user_id` with no default. Resume PDFs are local files, not rows (D-025).
+`companies`, `people`, `emails` (status valid | catch_all | invalid | unknown, confidence, mx_provider), `user_profile`, `drafts` (with `resume_id`), `templates`, `outreach_events`, `send_jobs`, `sending_settings`, `lists`, `list_members`, and the staging tables `scrape_jobs` and `scrape_results`. `accounts` holds the logins, and every per-user table (`user_profile`, `drafts`, `outreach_events`, `templates`, `send_jobs`, `sending_settings`, `lists`) carries a `user_id` with no default. Resume PDFs are local files, not rows.
 
 ## Environment (`.env.example`)
 

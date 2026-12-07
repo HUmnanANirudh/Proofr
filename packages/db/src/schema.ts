@@ -89,7 +89,7 @@ export const drafts = pgTable("drafts", {
   factsUsed: jsonb("facts_used").$type<string[]>().notNull().default([]),
   tone: text("tone"),
   edited: boolean("edited").notNull().default(false),
-  resumeId: text("resume_id"), // null = default resume, "none" = no attachment (D-021)
+  resumeId: text("resume_id"), // null = default resume, "none" = no attachment
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -155,7 +155,7 @@ export const sendJobStatus = pgEnum("send_job_status", [
   "cancelled",
 ]);
 
-// subject/body/resume_path are copied from the draft at scheduling time (D-025), so a send never
+// subject/body/resume_path are copied from the draft at scheduling time, so a send never
 // depends on a draft that may have changed since.
 export const sendJobs = pgTable("send_jobs", {
   id: serial("id").primaryKey(),

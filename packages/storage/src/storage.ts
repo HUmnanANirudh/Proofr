@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 
-/** Local file storage (D-025). One interface, so S3/R2 can replace it without touching callers. */
+/** Local file storage. One interface, so S3/R2 can replace it without touching callers. */
 export type Storage = {
   put(key: string, data: Uint8Array | string): Promise<void>;
   get(key: string): Promise<Buffer | null>;

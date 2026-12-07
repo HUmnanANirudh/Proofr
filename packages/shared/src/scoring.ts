@@ -45,7 +45,7 @@ const same = (a: string, b: string) => {
   return x.length >= 3 && y.length >= 3 && (x === y || x.includes(y) || y.includes(x));
 };
 
-/** Deterministic, explainable score (D-005): a weighted sum where every matched signal yields a reason label. */
+/** Deterministic, explainable score: a weighted sum where every matched signal yields a reason label. */
 export function scoreCandidate(
   profile: UserProfile,
   p: Candidate,
