@@ -1,0 +1,10 @@
+{
+  "name": "@coldmail/scraper-svc",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run scraper serve",
+    "typecheck": "uv run ruff check . && uv run ruff format --check .",
+    "test": "uv run pytest -q"
+  }
+}

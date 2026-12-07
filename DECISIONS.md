@@ -10,7 +10,7 @@ Next.js 15 (App Router) + TypeScript strict + Tailwind + shadcn/ui.
 Why: fast to a polished UI, deploys free on Vercel. Alt: Vite + React (no SSR, more glue).
 
 **D-002 — Microservices with a single-deploy fallback** · DECIDED
-Four Hono services (profile, match, compose, outreach) in a Turborepo, each exporting its
+Four ervices (profile, match, compose, outreach) in a Turborepo, each exporting its
 `app`. `SERVICES_MODE=inprocess` mounts them in Next.js route handlers; `remote` runs them separately.
 Why: real service boundaries and contracts without four deploys putting the demo at risk.
 Alt: services as separate Next.js apps (heavier), or a plain monolith (weaker architecture story).
@@ -18,16 +18,16 @@ Alt: services as separate Next.js apps (heavier), or a plain monolith (weaker ar
 **D-003 — Contracts** · DECIDED
 zod schemas in `packages/shared`, used for validation on both sides. Why: one source of truth.
 
-**D-004 — Database** · SUPERSEDED by D-021
-Supabase Postgres, free tier, + Drizzle ORM + pgvector. Why: free, hosted, vector support.
+**D-004 — Database** · DECIDED
+**Neon Postgres**, free tier, + Drizzle ORM (`@neondatabase/serverless` driver).
+Why: free, serverless, branching for a safe dev/prod split. (Changed from Supabase on Mon 7 Dec, see D-025.)
 Alt: Neon (also fine) or SQLite/Turso.
 
 **D-005 — Ranking is deterministic, not LLM** · DECIDED
 Weighted signals with reason labels (weights in ARCHITECTURE.md). Why: explainable, fast, free,
 testable. The LLM is used only for extraction and writing.
 
-**D-006 — Embeddings** · SUPERSEDED by D-025
-all-MiniLM-L6-v2 through transformers.js, computed at seed time (384-dimensional). Why: free and local.
+**D-006 — Embeddings** · SUPERSEDED by D-026.
 
 **D-007 — No auth** · DECIDED
 Single-user demo. Why: the reviewers won't use the product, and auth adds no value to the evaluation.
@@ -65,53 +65,69 @@ and document that honestly.
 
 **D-017 — Deploy services separately for the demo?** · OPEN [No: inprocess on one Vercel project; describe remote mode in the doc]
 
-## Added during build
+## Phase 2 (Mon 7 Dec)
 
-**D-018 — Web route forwards with `app.fetch`, not `hono/vercel`** · DECIDED
-`apps/web/lib/services.ts` strips `/api/<svc>` and calls the service `app.fetch` (inprocess) or proxies over HTTP (remote), so service routes are mounted at `/` in both modes.
-Why: one tiny code path for both modes, and no per-service basePath. Alt: `hono/vercel` `handle` per service.
+**D-007 — No auth** · SUPERSEDED by D-018.
 
-**D-019 — Tailwind v4 and a hand-written shadcn setup** · DECIDED
-Tailwind 4 (`@tailwindcss/postcss`), `components.json` plus `cn`/Button written by hand; more components get added as stages need them.
-Why: no tailwind.config and no interactive CLI in an unattended run.
+**D-018 — Users and admin without full auth** · DECIDED
+`user_id` on every user-owned table, defaulting to a seeded demo user. Admin gated by `ADMIN_PASSWORD`
+→ signed httpOnly cookie. Why: per-user data and an admin role without auth risk on deadline day.
+Auth.js (or Clerk) drops in later. Alt: real auth now (about 1h plus edge cases).
 
-**D-020 — Tooling** · DECIDED
-Single root flat ESLint config (typescript-eslint) shared from `packages/config`; vitest per package; pnpm 12 `allowBuilds` permits esbuild's install script.
-Why: one lint command, minimal config.
+**D-019 — Editor format** · DECIDED
+Plain text first, light formatting via TipTap, sent as multipart text + HTML. Why: heavy HTML hurts
+deliverability and cold emails should read like a person wrote them.
 
-**D-021 — Database host: Neon instead of Supabase** · DECIDED
-Neon Postgres + Drizzle + pgvector via the `postgres` driver (kept per Neon's "preserve the existing driver" guidance). App uses the pooled `DATABASE_URL` with `prepare: false`; migrations use `DATABASE_URL_UNPOOLED`. Supersedes D-004's host only.
-Why: you chose it; the Supabase direct host is IPv6-only and unreachable from this machine. Provisioned with `neon init`/`neon deploy` (`neon.ts`).
+**D-020 — Scheduler trigger** · DECIDED
+**Local worker** (`pnpm dispatch:watch`) calls `/api/outreach/dispatch` every 30 s, protected by `CRON_SECRET`.
+(Revised Mon 7 Dec: Neon's free compute sleeps when idle and has no pg_net, so in-database cron isn't an option.)
+Jobs are claimed with `FOR UPDATE SKIP LOCKED`. Why: Vercel's free cron is too coarse for minute-level
+sends, and the app runs locally anyway (D-025). Fallback: a "Send due now" button. Hosted later: a GitHub
+Actions or external cron hitting the same endpoint.
 
-**D-022 — Neon Auth provisioned, wired as a proxy only** · DECIDED
-`auth: true` in `neon.ts`; `/api/auth/[...path]` proxies Managed Better Auth via `@neon/auth` (works on Next 15 despite its `>=16` peer). No login UI or middleware, so D-007 (no auth) still holds for the demo.
-Why: you asked for the service; protecting routes would break the single-user flow. Alt: Next 16 upgrade, login UI (revisit if you want real login).
+**D-021 — Resume delivery** · DECIDED
+Attach the PDF by default (files live locally, so a link to localhost would be useless to a recipient).
+The deliverability check warns about the attachment. A hosted share link becomes the default once the
+app is deployed with public file serving. Trade-off: attachments on first contact raise spam risk.
 
-**D-023 — Next.js 16** · DECIDED
-Upgraded `apps/web` from 15 to 16.5 (React 19.3); supersedes the version in D-001. Why: you asked, and `@neon/auth` needs Next ≥ 16 (resolves D-022's peer mismatch).
+**D-022 — Scraper language and placement** · DECIDED
+Python service (FastAPI + Typer CLI) in `services/scraper-svc`, run locally. It replaces the Node
+email-finder CLI from S3. Why: Python's scraping/DNS libraries are mature, it needs port 25 anyway,
+and it shows a polyglot service boundary. Results go to staging tables for admin approval.
 
-**D-024 — Interim company source: yc-oss, India-HQ, Active** · DECIDED
-`tools/data-pipeline` ingests yc-oss `companies/all.json` (open dataset, no robots.txt) and keeps companies whose first listed location ends in "India" and status is Active (154). Imported with `source='yc-oss'`, `source_url` = the YC page; stage is yc-oss's Early/Growth.
-Why: you asked for it for now; HQ-only follows D-016's "India HQ". The dataset has no founders, so people still come from curation (S2) and the 8 fake people remain until then.
+**D-023 — Scraper scope** · DECIDED
+Only companies' own sites + the yc-oss dataset. robots.txt respected, 1 req/s per domain, an identifying
+User-Agent. No LinkedIn, no Google results pages, no GitHub commit emails. Why: the brief's
+"respect the terms" rule, and privacy.
 
-**D-025 — No embeddings for now; keyword sector match** · DECIDED
-Drop `embed.ts` and the transformers.js dependency from S2. The sector signal (15 pts) matches the user's chosen sectors/interests against company `sector` and YC tags by keyword (PLAN cut line 3). The `companies.embedding` column stays, unused, so embeddings can be added later if keyword matching proves weak.
-Why: the 15-point signal doesn't justify a ~90 MB model, slow first run and pgvector queries. Alt: embeddings (D-006).
+**D-024 — Deliverability defaults** · OPEN [Tue–Thu, 09:30–11:30 recipient time, cap 20/day (10 while warming up), 3–8 min random gap]
 
-**D-026 — Oxlint + Oxfmt instead of ESLint** · DECIDED
-Linting is `oxlint` (`.oxlintrc.json`, migrated from the ESLint flat config with `@oxlint/migrate`, same rule set) and formatting is `oxfmt` (`.oxfmtrc.json`; markdown, lockfile, `data/` and generated migrations are ignored). `pnpm lint` and `pnpm format:check` run in CI. Supersedes the ESLint part of D-020.
-Why: you asked for it; it is much faster and has one fewer config package.
+**D-025 — Database and file storage** · DECIDED (Mon 7 Dec)
+Neon Postgres for structured data (companies, people, emails, users, templates, send_jobs, settings,
+lists, scrape tables, outreach events). **Resumes and drafts are stored locally** under `STORAGE_DIR`
+(default `./storage`, gitignored) through a small storage adapter in `packages/storage`:
+`storage/resumes/<userId>/<resumeId>.pdf` + `index.json`, and `storage/drafts/<userId>/<draftId>.json`.
+Why: the user's documents stay on their machine, no file-storage service or cost, simple to inspect.
+Consequences: (1) the full app runs locally for the demo, because Vercel's disk is temporary;
+(2) scheduling **copies the subject, body and resume path into `send_jobs`**, so sending never depends on
+a draft file that may have changed; (3) the adapter has one interface (`put/get/list/delete`), so S3/R2
+can replace it later without touching callers.
 
-**D-027 — Database region: Singapore** · DECIDED
-New Neon project `Proofr-sg` (`aws-ap-southeast-1`), linked via `neon init` (branch `main`); supersedes the us-east-2 project from D-021. A project's region cannot be changed, so data was re-imported from the committed CSVs (profile, drafts and tracker test data were not copied). Round trip fell from ~250 ms to ~95 ms.
-Why: you asked for speed from India. When deploying (S8), put the Vercel functions in Singapore (`sin1`) too, or the gain is lost. The old project (`winter-resonance-77379127`) is still there; delete it when you are happy.
+**D-026 — No embeddings; keyword and tag matching** · DECIDED (Mon 7 Dec)
+Each company gets normalised `tags[]` (from yc-oss industries/tags plus manual curation). Sector and
+skills matching = overlap between the user's interests/skills and the company's tags + one-liner keywords,
+through a small synonym map in `packages/shared` (e.g. payments/lending/UPI → fintech; LLM/ML/AI → ai).
+Why: with about 100 curated companies, exact tags are as accurate, fully explainable ("Fintech, which you
+picked"), instant and need no model or vector extension. Revisit if the database grows to thousands of
+companies with messy descriptions.
 
-**D-028 — Non-YC startups from Wikipedia** · DECIDED
-~35 well-known Indian non-YC startups are listed by name in `non-yc-seed.ts` (15 had a verifiable Wikipedia page and founder: 15 companies, 19 founders; the rest were dropped, not guessed); description, bio and background come only from each Wikipedia summary, which is also the `source_url`. A founder is dropped unless their summary mentions the company. Imported with `source='curated'`; `is_hiring` is false because it is unknown.
-Why: sourced and checkable, no scraping of LinkedIn. These are mostly late-stage companies, not 10-500 person teams (D-016).
+**D-031 — Scraper confidence scale and port-25 status** · DECIDED (Mon 7 Dec)
+`services/scraper-svc` scores valid 90, catch-all + known pattern 70, catch-all + guessed 45, unknown 20
+(DATA_AND_EMAILS.md §2). A 4xx reply or unreachable port 25 never counts as invalid. Port 25 was open on
+7 Dec (`nc` succeeded; it was blocked on 6 Dec), so D-014 resolves to "your laptop, when open". Why: the
+scale is the documented one, and a greylisted probe proves nothing. The Node `tools/email-finder` stays as a
+no-SMTP fallback until S15 reads staging.
 
-**D-029 — Entrackr is not used as a data source** · DECIDED
-Entrackr's robots.txt allows crawling, but its Terms of Use forbid "systematic or automated data collection (scraping, data mining, data extraction)" and storing its material elsewhere without written consent. CLAUDE.md rule: no scraping against terms. Wikipedia (API use allowed, rate limits honoured) stays the source for non-YC startups. Options if Entrackr is wanted: get written permission from Entrackr, or read it by hand and enter facts into a CSV yourself with the article URL as `source_url`.
-
-**D-030 — UI direction: warm, calm, plain-spoken** · DECIDED
-Warm paper neutrals, one teal accent, Figtree. One header nav (the four steps) replaces the sidebar and the stepper. Shared `ui/` pieces (Button, Field, EmptyState, PageHeader, Chip, Notice) and `lib/api.ts` replace repeated class strings and fetch helpers. Native `<dialog>` for the profile drawer. Copy names the action and the recovery.
+**D-032 — Robots.txt handling in the crawler** · DECIDED (Mon 7 Dec)
+robots.txt is fetched before any page. 4xx = no rules (allowed); 5xx or unreachable = skip the site (RFC 9309);
+each disallowed path is logged. Why: the brief's "respect the terms" rule, and a skipped site costs nothing.

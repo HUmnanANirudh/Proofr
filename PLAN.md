@@ -40,7 +40,7 @@ S2 (manual curation) and S3/S4 (code) can overlap. Let the AI tool build S3/S4 w
 ## S1 — Data layer
 **Tasks**
 - `packages/db`: Drizzle schema exactly as in ARCHITECTURE.md, with pgvector enabled.
-- Migrations against Supabase. `pnpm db:migrate` (the fake seed was dropped).
+- Migrations against Supabase. `pnpm db:migrate` and `pnpm db:seed:fake` (5 companies, 8 people).
 - A db client exported for services.
 
 **Done when:** migrations apply cleanly and the fake seed is queryable.
@@ -54,10 +54,10 @@ S2 (manual curation) and S3/S4 (code) can overlap. Let the AI tool build S3/S4 w
   `data/companies.csv` and `data/founders.csv` (education, past companies, `source_urls`).
   Add non-YC Indian startups from public portfolio pages and news.
 - `import-curated.ts`: validate the CSVs with zod and upsert into the DB.
-- ~~`embed.ts`~~ dropped (D-025): sector match is by keyword.
+- `embed.ts`: all-MiniLM-L6-v2 through transformers.js, filling `companies.embedding`.
 
-**Done when:** ≥ 80 companies and ≥ 120 founders in the DB, each with a source URL.
-**Commit:** `feat(S2): curated India startup database`
+**Done when:** ≥ 80 companies and ≥ 120 founders in the DB, each with a source URL and an embedding.
+**Commit:** `feat(S2): curated India startup database + embeddings`
 
 ## S3 — Email finder (local CLI)
 **Tasks**
@@ -134,6 +134,55 @@ a "how it works" stepper at the top, and keyboard shortcuts in the review queue 
 **Commit:** `docs(S10): methodology, README, demo`
 
 ---
+
+## Phase 2 — added Mon 08:30 (specs in PHASE2.md)
+
+**Order today:** finish any unchecked S0–S8 → S11 → S12 → S13 → S14 → S15 → S16 → S9 → S10.
+**Hard stop for building: 15:30.** Then S9 + S10 regardless of what's left.
+
+| Stage | What | Box |
+|---|---|---|
+| S11 | Python scraper-svc: ingest, crawl, verify, staging tables (replaces S3) | 2h |
+| S12 | Mail editor, templates, merge tags, deliverability check, autosaved drafts | 1.25h |
+| S13 | Scheduler: settings, slot planner, send_jobs, dispatcher, pg_cron | 1.25h |
+| S14 | Resume library (Supabase Storage, signed links) | 0.5h |
+| S15 | Admin panel: password gate, jobs, review queue, DB browser | 1.25h |
+| S16 | User database explorer + saved lists | 0.5h |
+
+## S11 — Python scraper service
+Build `services/scraper-svc` exactly as PHASE2.md §1, plus migrations for `scrape_jobs` and
+`scrape_results`. Run it on the curated domains and regenerate `data/email_report.md`.
+**Done when:** the CLI and API both run a crawl + verify on ≥ 20 real domains, results land in staging, robots.txt is respected (logged).
+**Commit:** `feat(S11): python scraper + email verifier service`
+
+## S12 — Mail editor
+PHASE2.md §3. **Done when:** a draft can be edited with merge tags, previewed, scored, saved as a template, and survives a page reload.
+**Commit:** `feat(S12): mail editor, templates, deliverability check`
+
+## S13 — Scheduler
+PHASE2.md §4. Unit tests for the slot planner (window, cap, gap, weekend skip) and a test that dispatch respects SAFE_MODE.
+**Done when:** scheduling 5 drafts spreads them inside the window, and the dispatcher sends due ones to TEST_RECIPIENT.
+**Commit:** `feat(S13): send scheduler with windows, caps and dispatcher`
+
+## S14 — Resume library
+PHASE2.md §5. **Done when:** two resumes are uploaded, one is default, and a sent test email contains a working signed link.
+**Commit:** `feat(S14): resume library`
+
+## S15 — Admin panel
+PHASE2.md §2. **Done when:** an admin can start a crawl, watch progress, approve results into the main tables, and edit a row.
+**Commit:** `feat(S15): admin panel with scraper jobs and review queue`
+
+## S16 — Database explorer
+PHASE2.md §6. **Done when:** a user can filter startups, add founders to a list and draft emails for that list.
+**Commit:** `feat(S16): database explorer and lists`
+
+## Phase 2 cut lines (apply before the core cut lines)
+1. Drop S16 entirely; the people page already covers browsing.
+2. S15: keep jobs + review queue, drop the DB browser (Supabase's table editor covers it in the demo).
+3. S14: keep upload + signed link, drop multiple resumes.
+4. S12: plain textarea instead of TipTap; keep merge tags + the deliverability check.
+5. S13: drop pg_cron; demo with `dispatch:watch` + "Send due now".
+Never cut: S11's verification report, SAFE_MODE, the deliverability check.
 
 ## Cut lines (apply in this order if behind)
 1. Drop the drag-and-drop in the tracker; use a status dropdown.

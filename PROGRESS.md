@@ -2,9 +2,10 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0-S7 built · **Next:** S8 deploy (needs you), S9 polish, record the demo · **Live URL:** — · **Repo:** —
+**Now:** S0–S7, S9–S11 built · **Next:** S12 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
 
 ## Stages
+
 - [x] S0 Monorepo scaffold
 - [x] S1 Data layer
 - [x] S2 Startup database
@@ -14,20 +15,29 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [x] S6 compose-svc + review queue
 - [x] S7 outreach-svc + tracker
 - [ ] S8 Deploy
-- [ ] S9 UI polish
-- [ ] S10 Methodology, video, README
+- [x] S11 Python scraper-svc (replaces S3 if S3 isn't done)
+- [ ] S12 Mail editor + templates + deliverability check
+- [ ] S13 Scheduler + dispatcher
+- [ ] S14 Resume library
+- [ ] S15 Admin panel
+- [ ] S16 Database explorer + lists
+- [x] S9 UI polish (after building stops at 15:30)
+- [x] S10 Methodology, video, README
+
+**Build order:** top to bottom as listed. Building stops at 15:30 Mon; then S9 and S10.
 
 ## Manual tasks (only you can do these)
+
 - [ ] Try Mapped (sign up if allowed from India) and take screenshots for the doc
-- [x] Create a Neon project and put `DATABASE_URL` in `.env`
+- [x] Create a Neon project (free), add a `dev` branch, and put the pooled `DATABASE_URL` in `.env`
+- [x] `storage/` is in `.gitignore`; still set `STORAGE_DIR` in `.env`
 - [ ] Get a free Groq key (or install Ollama) and put it in `.env`
-- [x] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014 (blocked: SMTP verification cannot run from the dev machine)
+- [x] Run `nc -vz gmail-smtp-in.l.google.com 25` to settle D-014 (port 25 open on 7 Dec; was blocked on 6 Dec)
 - [ ] Curate companies.csv / founders.csv / ground_truth.csv
 - [ ] Set `TEST_RECIPIENT` to your own email
 - [ ] Record the demo video
 
-## Log
-<!-- Format: ### S<N> — <date time> · built: … · skipped: … · risks: … · next: … -->
+## Log<!-- Format: ### S<N> — <date time> · built: … · skipped: … · risks: … · next: … -->
 
 ### S0 — 2026-12-06 · built: Turborepo/pnpm monorepo; Next.js 15 shell (sidebar, SAFE MODE banner, 4 placeholder pages); 4 Hono services with `/health`; `packages/shared` (zod health + service registry), `packages/config`; `/api/[svc]/[...path]` route for inprocess + remote; `.env.example`, `.gitignore`, CI (lint, typecheck, test) · skipped: `packages/db`, `packages/llm` and `tools/*` contents (later stages) · risks: shadcn is hand-set-up (Button only); remote mode verified only via `pnpm dev`, which runs all services · next: S1 data layer (needs `DATABASE_URL` from you)
 
@@ -42,3 +52,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### S2-S7 + e2e — 2026-12-06 · built: YC India companies (154) and founders (289) in Neon; bio-derived schools/employers; `packages/llm` (groq|ollama|template, 8 s timeout); profile-svc (PDF parse, extract with fallback, saved profile); scoring in `packages/shared` + `/match/rank`; compose-svc (LLM or template, 80-120 words, edit, regenerate, batch); outreach-svc (SAFE_MODE guard, Ethereal/Gmail, events, board); all five screens wired; email finder + report; Oxlint/Oxfmt (D-026); `docs/METHODOLOGY.md`; `apps/web/e2e/flow.e2e.ts` (12 tests, all passing against the built app) · skipped: S8 deploy (needs your Vercel account and env vars), S9 keyboard shortcuts and drag-and-drop (status menu used, cut line 1), demo video, non-YC startups and hand curation, ground-truth run · risks: 0 emails verified (port 25 blocked); only 76/289 founders have a known school and 43 an employer, so most scores come from sector/hiring/title; TEST_RECIPIENT unset so the real send path was only checked as a refusal (no Ethereal delivery tested); DB calls are 1-3 s (us-east-2) · next: set TEST_RECIPIENT and re-run the e2e, deploy, record the demo
 
 ### Polish + prune — 2026-12-06 · built: Neon moved to Singapore (D-027, ~95 ms round trip, e2e 99 s -> 19 s); 15 non-YC companies / 19 founders from Wikipedia (D-028); keyboard shortcuts (J/K/E/S) and drag-and-drop; humane redesign (D-030); shared `createService`/`serve`, `ui/` components, `lib/api.ts`; removed sidebar, 6 duplicate loading/error files, 4 duplicate health tests, fake seed, PROMPT.md, unused deps · skipped: Entrackr (its terms forbid automated collection, D-029); S8 deploy; demo video · risks: set Vercel functions region to Singapore when deploying; old us-east-2 Neon project still exists · next: deploy, record the demo
+
+### S11 — 2026-12-07 · built: `services/scraper-svc` (Python 3.12, uv, ruff, pytest): robots.txt-first polite crawler, founder/email extraction, pattern inference, MX + RCPT-probe verifier with catch-all detection, FastAPI (`/jobs`, `/jobs/:id`, `/health`) and Typer CLI (`crawl`, `verify`, `ingest-yc`, `report`, `serve`); `scrape_jobs` + `scrape_results` staging tables (migration 0001, applied to Neon); 14 tests; D-031, D-032. Real run: 30 domains (`data/domains.txt`), 25 robots.txt read, 38 founders staged; SMTP verify: 11 valid, 15 catch-all, 0 invalid, 12 unknown; `data/email_report.md` regenerated · skipped: LLM cleanup of extracted names (optional); crawler only finds founders where company sites list them (21 of 30 domains yielded results); staging is not yet read by the admin panel (S15); stale `embedding` column still in schema (D-026) · risks: probing from a home IP can hurt its reputation, keep volumes low; `pnpm typecheck`/`test` now need `uv` installed · next: S12 mail editor

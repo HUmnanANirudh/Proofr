@@ -3,9 +3,10 @@
 ## Shape: microservices in a monorepo, with a single-deploy fallback
 
 Turborepo + pnpm workspaces. The web app is Next.js. Each backend service is a small
-**Hono** app with its own `package.json`, its own port and its own zod contract.
+app with its own `package.json`, its own port and its own zod contract.
 
 Each service exports its Hono `app`, so it runs in one of two modes (`SERVICES_MODE`):
+
 - `remote`: each service runs as its own process or Vercel project, and the web app calls it over HTTP.
 - `inprocess`: the web app mounts each service's `app` under `/api/<svc>/*` through a Next.js
   route handler (`hono/vercel`'s `handle`). Same code, one deploy.
@@ -34,7 +35,7 @@ coldmail/
 │  ├─ llm/                    provider switch: groq | ollama | template
 │  └─ config/                 eslint, tsconfig
 ├─ tools/
-│  ├─ data-pipeline/          yc-oss ingest, curation import, embeddings, seed
+│  ├─ data-pipeline/          yc-oss ingest, curation import, tag normalisation, seed
 │  └─ email-finder/           LOCAL CLI: patterns → MX → SMTP → catch-all → DB
 ├─ data/                      curated CSVs (companies.csv, founders.csv), results
 └─ docs/                      methodology doc, screenshots
@@ -61,68 +62,74 @@ companies + people (seeded) ──► match-svc ──► ranked list with reaso
 ## API contracts (zod schemas in `packages/shared`)
 
 ### profile-svc
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| POST | `/profile/parse` | multipart `file` (PDF ≤ 5 MB) | `{ text }` |
-| POST | `/profile/extract` | `{ text, answers: { hometown, interests[], targetRoles[], sectors[] } }` | `UserProfile` |
-| GET | `/profile` | — | `UserProfile` |
-| PUT | `/profile` | `UserProfile` | `UserProfile` |
+
+| Method | Path               | Body                                                         | Returns       |
+| ------ | ------------------ | ------------------------------------------------------------ | ------------- |
+| POST   | `/profile/parse`   | multipart `file` (PDF ≤ 5 MB)                                | `{ text }`    |
+| POST   | `/profile/extract` | `{ text, answers: { hometown, interests[], targetRoles[], sectors[] } }` | `UserProfile` |
+| GET    | `/profile`         | —                                                            | `UserProfile` |
+| PUT    | `/profile`         | `UserProfile`                                                | `UserProfile` |
 
 `UserProfile = { name, email?, education: {school, degree?, year?}[], companies: {name, role?}[], skills[], interests[], hometown?, city?, targetRoles[], sectors[] }`
 
 ### match-svc
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| POST | `/match/rank` | `{ filters?: { sector?, stage?, city?, hiringOnly? }, limit? }` | `RankedPerson[]` |
-| GET | `/people/:id` | — | `PersonDetail` (person + company + email status + sources) |
+
+| Method | Path          | Body                                                         | Returns                                                    |
+| ------ | ------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| POST   | `/match/rank` | `{ filters?: { sector?, stage?, city?, hiringOnly? }, limit? }` | `RankedPerson[]`                                           |
+| GET    | `/people/:id` | —                                                            | `PersonDetail` (person + company + email status + sources) |
 
 `RankedPerson = { personId, name, title, company, stage, score: 0–100, reasons: { kind, label, weight }[] }`
 
 **Scoring (deterministic, weights in config):**
-| Signal | Weight |
-|---|---|
-| Same college | 30 |
-| Shared past employer | 25 |
-| Sector matches the user's interests (embedding cosine ≥ threshold) | 15 |
-| Skills overlap with the company's description or stack | 10 |
-| Same city or hometown | 10 |
-| Company is hiring | 5 |
-| Founder or CXO title | 5 |
+
+| Signal                                                       | Weight |
+| ------------------------------------------------------------ | ------ |
+| Same college                                                 | 30     |
+| Shared past employer                                         | 25     |
+| Sector matches the user's interests (tag overlap + synonym map, e.g. "payments" → fintech) | 15     |
+| Skills overlap with the company's description or stack       | 10     |
+| Same city or hometown                                        | 10     |
+| Company is hiring                                            | 5      |
+| Founder or CXO title                                         | 5      |
 
 Each matched signal becomes a reason label, such as "Both IIT Delhi" or "Ex-Razorpay like you".
 
 ### compose-svc
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| POST | `/compose/draft` | `{ personId, tone?: 'warm'\|'direct'\|'brief' }` | `Draft { id, subject, body, factsUsed[] }` |
-| POST | `/compose/batch` | `{ personIds[] }` | `Draft[]` |
-| PUT | `/drafts/:id` | `{ subject, body }` | `Draft` |
+
+| Method | Path             | Body                                             | Returns                                    |
+| ------ | ---------------- | ------------------------------------------------ | ------------------------------------------ |
+| POST   | `/compose/draft` | `{ personId, tone?: 'warm'\|'direct'\|'brief' }` | `Draft { id, subject, body, factsUsed[] }` |
+| POST   | `/compose/batch` | `{ personIds[] }`                                | `Draft[]`                                  |
+| PUT    | `/drafts/:id`    | `{ subject, body }`                              | `Draft`                                    |
 
 Rules: 80–120 words. Use only facts from `factsUsed`, never invent any. One clear ask
 (a 15-minute call or a role). Fall back to a template if the LLM fails or times out (8 s).
 
 ### outreach-svc
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| POST | `/outreach/send` | `{ draftId }` | `{ status, deliveredTo, previewUrl? }`. `deliveredTo` is always `TEST_RECIPIENT` while SAFE_MODE is on. |
-| GET | `/outreach/board` | — | `{ [status]: BoardCard[] }` |
-| PATCH | `/outreach/:personId` | `{ status?, note?, followUpAt? }` | `BoardCard` |
+
+| Method | Path                  | Body                              | Returns                                                      |
+| ------ | --------------------- | --------------------------------- | ------------------------------------------------------------ |
+| POST   | `/outreach/send`      | `{ draftId }`                     | `{ status, deliveredTo, previewUrl? }`. `deliveredTo` is always `TEST_RECIPIENT` while SAFE_MODE is on. |
+| GET    | `/outreach/board`     | —                                 | `{ [status]: BoardCard[] }`                                  |
+| PATCH  | `/outreach/:personId` | `{ status?, note?, followUpAt? }` | `BoardCard`                                                  |
 
 Statuses: `drafted → sent → replied → meeting → closed | no_reply`
 
 ## Data model (Drizzle, Postgres)
 
-- `companies(id, name, domain, website, one_liner, sector, stage, batch, city, team_size, is_hiring, source, source_url, embedding vector(384))`
+- `companies(id, name, domain, website, one_liner, sector, stage, batch, city, team_size, is_hiring, tags text[], source, source_url)`
 - `people(id, company_id, name, title, education jsonb, past_companies jsonb, location, bio, linkedin_url, source_urls text[])`
 - `emails(id, person_id, address, pattern, status enum(valid,catch_all,invalid,unknown), method, confidence int, mx_provider, checked_at)`
 - `user_profile(id, data jsonb, cv_text, updated_at)`. Single user, no auth (D-007).
-- `drafts(id, person_id, subject, body, facts_used jsonb, tone, edited bool, created_at)`
+- Drafts are **not** in Postgres: they're JSON files in local storage (D-025, see PHASE2.md §7).
 - `outreach_events(id, person_id, draft_id, type, status, note, follow_up_at, created_at)`
 
 ## Env vars (`.env.example`, values empty)
 
 ```
-DATABASE_URL=
+DATABASE_URL=                    # Neon pooled connection string (sslmode=require)
+STORAGE_DIR=./storage            # local resumes + drafts, gitignored
 SERVICES_MODE=inprocess          # inprocess | remote
 PROFILE_SVC_URL=http://localhost:4001
 MATCH_SVC_URL=http://localhost:4002

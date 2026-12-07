@@ -93,3 +93,39 @@ export const outreachEvents = pgTable("outreach_events", {
   followUpAt: timestamp("follow_up_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const scrapeJobStatus = pgEnum("scrape_job_status", [
+  "queued",
+  "running",
+  "done",
+  "failed",
+]);
+export const scrapeReview = pgEnum("scrape_review", ["pending", "approved", "rejected"]);
+
+export const scrapeJobs = pgTable("scrape_jobs", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(),
+  input: jsonb("input").notNull().default({}),
+  status: scrapeJobStatus("status").notNull().default("queued"),
+  progress: integer("progress").notNull().default(0),
+  stats: jsonb("stats").notNull().default({}),
+  log: text("log").array().notNull().default([]),
+  startedAt: timestamp("started_at"),
+  finishedAt: timestamp("finished_at"),
+});
+
+// Staging only: the admin panel approves rows into people/emails (S15).
+export const scrapeResults = pgTable("scrape_results", {
+  id: serial("id").primaryKey(),
+  jobId: integer("job_id")
+    .notNull()
+    .references(() => scrapeJobs.id, { onDelete: "cascade" }),
+  companyDomain: text("company_domain").notNull(),
+  personName: text("person_name"),
+  title: text("title"),
+  email: text("email"),
+  emailStatus: emailStatus("email_status"),
+  confidence: integer("confidence").notNull().default(0),
+  sourceUrl: text("source_url").notNull(),
+  review: scrapeReview("review").notNull().default("pending"),
+});
