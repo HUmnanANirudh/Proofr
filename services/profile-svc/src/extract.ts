@@ -1,4 +1,4 @@
-import { UserProfileSchema, type ExtractRequest, type UserProfile } from "@coldmail/shared";
+import { UserProfileSchema, type ExtractRequest, type UserProfile } from "@proofr/shared";
 
 const SKILLS = [
   "python",

@@ -1,8 +1,8 @@
-import { SERVICES, type ServiceName } from "@coldmail/shared";
-import { app as profile } from "@coldmail/profile-svc";
-import { app as match } from "@coldmail/match-svc";
-import { app as compose } from "@coldmail/compose-svc";
-import { app as outreach } from "@coldmail/outreach-svc";
+import { SERVICES, type ServiceName } from "@proofr/shared";
+import { app as profile } from "@proofr/profile-svc";
+import { app as match } from "@proofr/match-svc";
+import { app as compose } from "@proofr/compose-svc";
+import { app as outreach } from "@proofr/outreach-svc";
 
 type Fetcher = { fetch: (req: Request) => Response | Promise<Response> };
 

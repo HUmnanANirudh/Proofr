@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { UserProfile } from "@coldmail/shared";
+import type { UserProfile } from "@proofr/shared";
 import { CvUpload } from "@/components/onboarding/cv-upload";
 import { ChipField } from "@/components/shared/chip-field";
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MERGE_TAGS, TemplateSchema, type Template } from "@coldmail/shared";
+import { MERGE_TAGS, TemplateSchema, type Template } from "@proofr/shared";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { api, jsonInit } from "@/lib/api";

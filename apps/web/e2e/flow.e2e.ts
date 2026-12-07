@@ -1,6 +1,6 @@
 // End-to-end flow over HTTP against a RUNNING app (default http://localhost:3000, DB seeded):
-//   pnpm --filter @coldmail/web build && pnpm --filter @coldmail/web exec next start
-//   pnpm --filter @coldmail/web e2e
+//   pnpm --filter @proofr/web build && pnpm --filter @proofr/web exec next start
+//   pnpm --filter @proofr/web e2e
 import { describe, expect, it } from "vitest";
 import {
   BoardSchema,
@@ -12,7 +12,7 @@ import {
   type Draft,
   type RankedPerson,
   type UserProfile,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { z } from "zod";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";

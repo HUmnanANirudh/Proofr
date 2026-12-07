@@ -1,4 +1,4 @@
-import { wordCount, type Draft, type Resume } from "@coldmail/shared";
+import { wordCount, type Draft, type Resume } from "@proofr/shared";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Chip } from "@/components/ui/page";
 import { cn } from "@/lib/utils";

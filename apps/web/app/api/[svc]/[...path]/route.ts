@@ -1,4 +1,4 @@
-import { isServiceName } from "@coldmail/shared";
+import { isServiceName } from "@proofr/shared";
 import { forward } from "@/lib/services";
 
 export const dynamic = "force-dynamic";

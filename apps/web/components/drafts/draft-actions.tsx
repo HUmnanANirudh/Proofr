@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Tone } from "@coldmail/shared";
+import type { Tone } from "@proofr/shared";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 

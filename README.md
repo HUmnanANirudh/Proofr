@@ -32,12 +32,12 @@ You need Node 22+, pnpm, and [uv](https://docs.astral.sh/uv/) for the Python scr
 ```bash
 pnpm install
 cp .env.example .env     # DATABASE_URL, DATABASE_URL_UNPOOLED, TEST_RECIPIENT, CRON_SECRET, ADMIN_PASSWORD
-pnpm --filter @coldmail/db db:migrate
+pnpm --filter @proofr/db db:migrate
 
 # Load data (all idempotent; the CSVs are committed in data/)
-pnpm --filter @coldmail/data-pipeline ingest:yc && pnpm --filter @coldmail/data-pipeline import:yc
-pnpm --filter @coldmail/data-pipeline ingest:yc-founders && pnpm --filter @coldmail/data-pipeline import:yc-founders
-pnpm --filter @coldmail/data-pipeline ingest:non-yc && pnpm --filter @coldmail/data-pipeline import:curated
+pnpm --filter @proofr/data-pipeline ingest:yc && pnpm --filter @proofr/data-pipeline import:yc
+pnpm --filter @proofr/data-pipeline ingest:yc-founders && pnpm --filter @proofr/data-pipeline import:yc-founders
+pnpm --filter @proofr/data-pipeline ingest:non-yc && pnpm --filter @proofr/data-pipeline import:curated
 
 pnpm dev                 # web on :3000, services on :4001-4004
 pnpm dispatch:watch      # optional: sends due scheduled emails every 30 s
@@ -60,8 +60,8 @@ cd services/scraper-svc && uv run scraper serve   # optional: the admin panel's 
 
 ```bash
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test   # Oxlint, Oxfmt, tsc, vitest, ruff, pytest
-pnpm --filter @coldmail/web build && pnpm --filter @coldmail/web exec next start   # then, in another shell:
-pnpm --filter @coldmail/web e2e                                  # HTTP tests: CV to tracker
+pnpm --filter @proofr/web build && pnpm --filter @proofr/web exec next start   # then, in another shell:
+pnpm --filter @proofr/web e2e                                  # HTTP tests: CV to tracker
 ```
 
 ## How it is built

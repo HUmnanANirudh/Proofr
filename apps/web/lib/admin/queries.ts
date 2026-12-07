@@ -1,5 +1,5 @@
 import "server-only";
-import { companies, emails, getDb, people, scrapeResults } from "@coldmail/db";
+import { companies, emails, getDb, people, scrapeResults } from "@proofr/db";
 import { and, count, desc, eq, ilike, inArray, like, or, sql } from "drizzle-orm";
 import { toCsv } from "./csv";
 

@@ -1,12 +1,12 @@
-import { getDb, userProfile } from "@coldmail/db";
+import { getDb, userProfile } from "@proofr/db";
 import {
   createService,
   parseBody,
   DEMO_USER_ID,
   ExtractRequestSchema,
   UserProfileSchema,
-} from "@coldmail/shared";
-import { createResumes } from "@coldmail/storage";
+} from "@proofr/shared";
+import { createResumes } from "@proofr/storage";
 import { eq } from "drizzle-orm";
 import { extractText, getDocumentProxy } from "unpdf";
 import { extractProfile } from "./extract";

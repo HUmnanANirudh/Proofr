@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/outreach-svc",
+  "name": "@proofr/outreach-svc",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,16 +11,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coldmail/db": "workspace:*",
-    "@coldmail/shared": "workspace:*",
-    "@coldmail/storage": "workspace:*",
+    "@proofr/db": "workspace:*",
+    "@proofr/shared": "workspace:*",
+    "@proofr/storage": "workspace:*",
     "drizzle-orm": "^0.36.4",
     "hono": "^4.6.0",
     "nodemailer": "^10.6.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "^8.0.2",
     "tsx": "^4.19.0",

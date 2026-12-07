@@ -1,4 +1,4 @@
-import { EXPLORE_PAGE_SIZE, type ExploreQuery, type ExploreResult } from "@coldmail/shared";
+import { EXPLORE_PAGE_SIZE, type ExploreQuery, type ExploreResult } from "@proofr/shared";
 import { listPeople } from "./people";
 
 const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort();

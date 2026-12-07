@@ -1,5 +1,5 @@
-import { getDb, templates } from "@coldmail/db";
-import type { Template } from "@coldmail/shared";
+import { getDb, templates } from "@proofr/db";
+import type { Template } from "@proofr/shared";
 import { desc, eq } from "drizzle-orm";
 
 const pick = (r: typeof templates.$inferSelect): Template => ({

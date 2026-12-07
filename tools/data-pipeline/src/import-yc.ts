@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "csv-parse/sync";
-import { companies, createDb } from "@coldmail/db";
+import { companies, createDb } from "@proofr/db";
 import { eq } from "drizzle-orm";
 import type { CsvRow } from "./yc";
 

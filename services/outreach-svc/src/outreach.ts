@@ -1,13 +1,13 @@
-import { companies, drafts, getDb, emails, outreachEvents, people } from "@coldmail/db";
+import { companies, drafts, getDb, emails, outreachEvents, people } from "@proofr/db";
 import {
   DEMO_USER_ID,
   STATUSES,
   type BoardCard,
   type SendResult,
   type Status,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { desc, eq } from "drizzle-orm";
-import { createResumes } from "@coldmail/storage";
+import { createResumes } from "@proofr/storage";
 import { sendMail } from "./mail";
 import { cancelQueued } from "./scheduler";
 import { isSafeMode, resolveRecipient } from "./safe";

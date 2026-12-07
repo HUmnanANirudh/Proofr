@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/scraper-svc",
+  "name": "@proofr/scraper-svc",
   "version": "0.0.0",
   "private": true,
   "scripts": {

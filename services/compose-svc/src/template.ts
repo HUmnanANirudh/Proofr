@@ -1,4 +1,4 @@
-import type { Tone } from "@coldmail/shared";
+import type { Tone } from "@proofr/shared";
 
 export type DraftInput = {
   firstName: string;

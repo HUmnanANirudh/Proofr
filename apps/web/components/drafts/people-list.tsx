@@ -1,4 +1,4 @@
-import type { Draft, PersonListItem } from "@coldmail/shared";
+import type { Draft, PersonListItem } from "@proofr/shared";
 import { cn } from "@/lib/utils";
 
 /** A scrolling strip on phones, a vertical list from lg up. */

@@ -1,4 +1,4 @@
-import { STATUSES, type BoardCard, type Status } from "@coldmail/shared";
+import { STATUSES, type BoardCard, type Status } from "@proofr/shared";
 import { LABEL } from "@/components/tracker/labels";
 import { Input, Select } from "@/components/ui/field";
 import { Chip } from "@/components/ui/page";

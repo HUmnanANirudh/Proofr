@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { ResumeSchema, type Resume } from "@coldmail/shared";
+import { ResumeSchema, type Resume } from "@proofr/shared";
 import { z } from "zod";
 import { createStorage, type Storage } from "./storage";
 

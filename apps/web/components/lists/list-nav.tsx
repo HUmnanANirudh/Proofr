@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { List } from "@coldmail/shared";
+import type { List } from "@proofr/shared";
 import { cn } from "@/lib/utils";
 
 export function ListNav({ lists, openId }: { lists: List[]; openId?: number }) {

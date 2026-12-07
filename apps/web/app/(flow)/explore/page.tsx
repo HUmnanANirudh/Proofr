@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EXPLORE_PAGE_SIZE } from "@coldmail/shared";
+import { EXPLORE_PAGE_SIZE } from "@proofr/shared";
 import { ExploreList } from "@/components/explore/explore-list";
 import { ListTargetProvider, ListPanel } from "@/components/explore/list-target";
 import { Pager } from "@/components/shared/pager";

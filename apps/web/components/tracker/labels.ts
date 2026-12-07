@@ -1,4 +1,4 @@
-import type { Status } from "@coldmail/shared";
+import type { Status } from "@proofr/shared";
 
 export const LABEL: Record<Status, string> = {
   drafted: "Drafted",

@@ -1,4 +1,4 @@
-import type { Resume } from "@coldmail/shared";
+import type { Resume } from "@proofr/shared";
 import { ResumeUpload } from "@/components/onboarding/resume-upload";
 import { ApiButton } from "@/components/shared/api-button";
 import { Chip, EmptyState } from "@/components/ui/page";

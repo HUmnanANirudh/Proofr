@@ -1,5 +1,5 @@
-import { emails, getDb, listMembers, lists } from "@coldmail/db";
-import type { List, ListDetail } from "@coldmail/shared";
+import { emails, getDb, listMembers, lists } from "@proofr/db";
+import type { List, ListDetail } from "@proofr/shared";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { listPeople } from "./people";
 

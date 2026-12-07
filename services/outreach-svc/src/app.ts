@@ -5,7 +5,7 @@ import {
   ScheduleRequestSchema,
   SendRequestSchema,
   SettingsSchema,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { board, patchCard, sendDraft } from "./outreach";
 import {
   authorised,

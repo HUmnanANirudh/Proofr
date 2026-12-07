@@ -1,4 +1,4 @@
-import { run } from "@coldmail/shared/serve";
+import { run } from "@proofr/shared/serve";
 import { app } from "./app";
 
 run("outreach", app);

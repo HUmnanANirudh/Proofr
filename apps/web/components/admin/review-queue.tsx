@@ -1,4 +1,4 @@
-import type { scrapeResults } from "@coldmail/db";
+import type { scrapeResults } from "@proofr/db";
 import { ReviewBar, ReviewProvider, RowActions } from "@/components/admin/review-actions";
 import { SelectBox } from "@/components/shared/selection";
 import { Chip, EmptyState } from "@/components/ui/page";

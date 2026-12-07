@@ -5,7 +5,7 @@ import {
   MembersSchema,
   NewListSchema,
   RankRequestSchema,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { explore } from "./explore";
 import { addMembers, allLists, createList, deleteList, listDetail, removeMember } from "./lists";
 import { getPerson, listPeople } from "./people";

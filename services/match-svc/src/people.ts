@@ -1,5 +1,5 @@
-import { companies, emails, getDb, people } from "@coldmail/db";
-import type { PersonDetail, PersonListItem } from "@coldmail/shared";
+import { companies, emails, getDb, people } from "@proofr/db";
+import type { PersonDetail, PersonListItem } from "@proofr/shared";
 import { desc, eq } from "drizzle-orm";
 
 const cols = {

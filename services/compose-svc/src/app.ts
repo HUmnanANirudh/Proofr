@@ -5,7 +5,7 @@ import {
   DraftRequestSchema,
   UpdateDraftSchema,
   NewTemplateSchema,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { composeDraft, listDrafts, updateDraft } from "./compose";
 import { addTemplate, deleteTemplate, listTemplates } from "./templates";
 

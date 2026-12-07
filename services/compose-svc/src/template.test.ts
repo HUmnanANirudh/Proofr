@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { templateDraft, type DraftInput } from "./template";
-import { deliverability, ToneSchema, wordCount } from "@coldmail/shared";
+import { deliverability, ToneSchema, wordCount } from "@proofr/shared";
 
 const TONES = ToneSchema.options;
 

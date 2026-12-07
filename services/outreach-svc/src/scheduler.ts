@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { companies, drafts, getDb, people, sendJobs, sendingSettings } from "@coldmail/db";
+import { companies, drafts, getDb, people, sendJobs, sendingSettings } from "@proofr/db";
 import {
   DEFAULT_SETTINGS,
   planSlots,
   withinCap,
   type SendJob,
   type Settings,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { deliver, latestEvent, resolveResume } from "./outreach";
 

@@ -9,13 +9,13 @@ try {
 
 const config: NextConfig = {
   transpilePackages: [
-    "@coldmail/shared",
-    "@coldmail/db",
-    "@coldmail/profile-svc",
-    "@coldmail/match-svc",
-    "@coldmail/compose-svc",
-    "@coldmail/outreach-svc",
-    "@coldmail/storage",
+    "@proofr/shared",
+    "@proofr/db",
+    "@proofr/profile-svc",
+    "@proofr/match-svc",
+    "@proofr/compose-svc",
+    "@proofr/outreach-svc",
+    "@proofr/storage",
   ],
 };
 

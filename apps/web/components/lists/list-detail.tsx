@@ -1,4 +1,4 @@
-import type { ListDetail } from "@coldmail/shared";
+import type { ListDetail } from "@proofr/shared";
 import { EmailBadge } from "@/components/shared/email-badge";
 import { ApiButton } from "@/components/shared/api-button";
 import { EmptyState } from "@/components/ui/page";

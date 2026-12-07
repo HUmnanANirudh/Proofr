@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/data-pipeline",
+  "name": "@proofr/data-pipeline",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,13 +14,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coldmail/db": "workspace:*",
+    "@proofr/db": "workspace:*",
     "csv-parse": "^5.5.0",
     "csv-stringify": "^6.5.0",
     "drizzle-orm": "^0.36.0"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "vitest": "^2.0.0"

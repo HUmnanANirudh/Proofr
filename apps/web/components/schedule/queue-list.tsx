@@ -1,4 +1,4 @@
-import type { SendJob } from "@coldmail/shared";
+import type { SendJob } from "@proofr/shared";
 import { ApiButton } from "@/components/shared/api-button";
 import { Chip, EmptyState } from "@/components/ui/page";
 

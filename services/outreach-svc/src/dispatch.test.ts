@@ -16,13 +16,13 @@ const chain: Record<string, unknown> = new Proxy(
   },
 );
 
-vi.mock("@coldmail/db", async (orig) => ({
+vi.mock("@proofr/db", async (orig) => ({
   ...(await orig<object>()),
   getDb: () => chain,
 }));
 vi.mock("./mail", () => ({ sendMail }));
 const files: Record<string, Buffer> = { "resumes/1/a.pdf": Buffer.from("%PDF-1.4") };
-vi.mock("@coldmail/storage", () => ({
+vi.mock("@proofr/storage", () => ({
   createResumes: () => ({ read: async (k: string) => files[k] ?? null, resolve: async () => null }),
 }));
 

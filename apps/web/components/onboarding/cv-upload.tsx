@@ -3,7 +3,7 @@
 import { FileUp, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { UserProfileSchema, type UserProfile } from "@coldmail/shared";
+import { UserProfileSchema, type UserProfile } from "@proofr/shared";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";

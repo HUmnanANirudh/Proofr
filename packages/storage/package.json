@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/storage",
+  "name": "@proofr/storage",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,11 +10,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coldmail/shared": "workspace:*",
+    "@proofr/shared": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "@types/node": "^22.0.0",
     "vitest": "^2.0.0"
   }

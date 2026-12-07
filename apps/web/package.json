@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/web",
+  "name": "@proofr/web",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -10,12 +10,12 @@
     "e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
-    "@coldmail/compose-svc": "workspace:*",
-    "@coldmail/db": "workspace:*",
-    "@coldmail/match-svc": "workspace:*",
-    "@coldmail/outreach-svc": "workspace:*",
-    "@coldmail/profile-svc": "workspace:*",
-    "@coldmail/shared": "workspace:*",
+    "@proofr/compose-svc": "workspace:*",
+    "@proofr/db": "workspace:*",
+    "@proofr/match-svc": "workspace:*",
+    "@proofr/outreach-svc": "workspace:*",
+    "@proofr/profile-svc": "workspace:*",
+    "@proofr/shared": "workspace:*",
     "@radix-ui/react-slot": "^1.1.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
@@ -29,7 +29,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.3",

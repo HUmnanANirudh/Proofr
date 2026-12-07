@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/profile-svc",
+  "name": "@proofr/profile-svc",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,15 +11,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coldmail/db": "workspace:*",
-    "@coldmail/shared": "workspace:*",
-    "@coldmail/storage": "workspace:*",
+    "@proofr/db": "workspace:*",
+    "@proofr/shared": "workspace:*",
+    "@proofr/storage": "workspace:*",
     "drizzle-orm": "^0.36.4",
     "hono": "^4.6.0",
     "unpdf": "^2.2.3"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "vitest": "^2.0.0"

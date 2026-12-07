@@ -26,7 +26,7 @@ import {
   type Settings,
   type Template,
   type UserProfile,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { z } from "zod";
 import { withParams, type Params } from "./search-params";
 import { forward } from "./services";

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "csv-parse/sync";
-import { companies, createDb, people } from "@coldmail/db";
+import { companies, createDb, people } from "@proofr/db";
 import { eq, inArray } from "drizzle-orm";
 import { companiesFromBio, schoolsFromBio } from "./bio";
 import type { FounderRow } from "./founders";

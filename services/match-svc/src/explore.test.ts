@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PersonListItem } from "@coldmail/shared";
+import type { PersonListItem } from "@proofr/shared";
 
 const person = (
   id: number,

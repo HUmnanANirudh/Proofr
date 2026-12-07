@@ -1,1 +1,1 @@
-{ "extends": "@coldmail/config/tsconfig.base.json", "include": ["src"] }
+{ "extends": "@proofr/config/tsconfig.base.json", "include": ["src"] }

@@ -1,4 +1,4 @@
-import type { Deliverability } from "@coldmail/shared";
+import type { Deliverability } from "@proofr/shared";
 import { cn } from "@/lib/utils";
 
 type Content = { subject: string; body: string };

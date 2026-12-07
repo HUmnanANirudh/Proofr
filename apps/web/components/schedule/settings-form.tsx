@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SettingsSchema, type Settings } from "@coldmail/shared";
+import { SettingsSchema, type Settings } from "@proofr/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/page";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@coldmail/shared";
+import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@proofr/shared";
 import { LABEL } from "@/components/tracker/labels";
 import { TrackerCard } from "@/components/tracker/tracker-card";
 import { Notice } from "@/components/ui/page";

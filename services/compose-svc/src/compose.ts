@@ -1,5 +1,5 @@
-import { companies, drafts, getDb, people, userProfile } from "@coldmail/db";
-import { scoreCandidate, UserProfileSchema, type Draft, type Tone } from "@coldmail/shared";
+import { companies, drafts, getDb, people, userProfile } from "@proofr/db";
+import { scoreCandidate, UserProfileSchema, type Draft, type Tone } from "@proofr/shared";
 import { eq } from "drizzle-orm";
 import { templateDraft } from "./template";
 

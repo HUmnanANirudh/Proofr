@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RankedPerson } from "@coldmail/shared";
+import type { RankedPerson } from "@proofr/shared";
 import { EmailBadge } from "@/components/shared/email-badge";
 import { SelectBox } from "@/components/shared/selection";
 import { Chip } from "@/components/ui/page";

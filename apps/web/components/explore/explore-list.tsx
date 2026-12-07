@@ -1,4 +1,4 @@
-import type { PersonListItem } from "@coldmail/shared";
+import type { PersonListItem } from "@proofr/shared";
 import { AddToListButton } from "@/components/explore/list-target";
 import { EmailBadge } from "@/components/shared/email-badge";
 import { Chip } from "@/components/ui/page";

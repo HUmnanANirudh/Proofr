@@ -12,7 +12,7 @@ import {
   type Resume,
   type Template,
   type Tone,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { DraftActions, type Busy } from "@/components/drafts/draft-actions";
 import { DraftFields } from "@/components/drafts/draft-fields";
 import { CheckPanel, Preview } from "@/components/drafts/mail-checks";

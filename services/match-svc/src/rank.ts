@@ -1,11 +1,11 @@
-import { getDb, userProfile } from "@coldmail/db";
+import { getDb, userProfile } from "@proofr/db";
 import {
   RankRequestSchema,
   scoreCandidate,
   UserProfileSchema,
   type RankedPerson,
   type RankRequest,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { listPeople } from "./people";
 
 export async function rank(req: RankRequest): Promise<RankedPerson[]> {

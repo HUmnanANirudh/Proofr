@@ -1,5 +1,5 @@
 {
-  "name": "@coldmail/shared",
+  "name": "@proofr/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
-    "@coldmail/config": "workspace:*",
+    "@proofr/config": "workspace:*",
     "vitest": "^2.0.0"
   }
 }

@@ -1,13 +1,13 @@
 // Phase 2 over HTTP against a RUNNING app. Creates and removes its own rows; sends nothing.
-//   pnpm --filter @coldmail/web build && ADMIN_PASSWORD=x CRON_SECRET=y pnpm --filter @coldmail/web exec next start
-//   pnpm --filter @coldmail/web e2e
+//   pnpm --filter @proofr/web build && ADMIN_PASSWORD=x CRON_SECRET=y pnpm --filter @proofr/web exec next start
+//   pnpm --filter @proofr/web e2e
 import {
   ExploreResultSchema,
   ListDetailSchema,
   ListSchema,
   SettingsSchema,
   TemplateSchema,
-} from "@coldmail/shared";
+} from "@proofr/shared";
 import { describe, expect, it } from "vitest";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
