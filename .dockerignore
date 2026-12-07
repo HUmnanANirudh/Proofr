@@ -5,8 +5,8 @@ node_modules
 .git
 .env*
 !.env.example
-storage
-**/storage
+/storage
+/apps/web/storage
 .venv
 **/.venv
 **/__pycache__
