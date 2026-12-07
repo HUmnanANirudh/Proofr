@@ -14,7 +14,7 @@ const JobSchema = z.object({
   log: z.array(z.string()),
 });
 type Job = z.infer<typeof JobSchema>;
-type Kind = "ingest_yc" | "crawl" | "verify";
+type Kind = "crawl" | "verify";
 
 /** Starts scraper jobs and polls `/jobs/:id` every 2 s. */
 export function JobsPanel() {
@@ -41,7 +41,7 @@ export function JobsPanel() {
     return () => clearInterval(timer.current);
   }, [id]);
 
-  const start = async (type: Kind) => {
+  const start = async (type: Kind, people = false) => {
     setError("");
     setJob(null);
     try {
@@ -51,7 +51,7 @@ export function JobsPanel() {
         .parse(
           await api(
             "/admin/scraper/jobs",
-            jsonInit("POST", { type, domains: type === "crawl" ? list : [] }),
+            jsonInit("POST", { type, domains: type === "crawl" ? list : [], people }),
           ),
         );
       setId(jobId);
@@ -96,8 +96,8 @@ export function JobsPanel() {
         <Button variant="outline" disabled={running} onClick={() => void start("verify")}>
           Verify addresses
         </Button>
-        <Button variant="outline" disabled={running} onClick={() => void start("ingest_yc")}>
-          Find new YC companies
+        <Button variant="outline" disabled={running} onClick={() => void start("verify", true)}>
+          Verify all founders
         </Button>
       </div>
       {error && <Notice ok={false}>{error}</Notice>}

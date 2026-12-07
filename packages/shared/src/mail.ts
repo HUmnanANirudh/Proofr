@@ -59,7 +59,7 @@ export type CheckInput = {
   hasAttachment?: boolean;
 };
 
-/** Rule-based pre-send check (PHASE2.md §3). Score = share of passed checks, 0-100. */
+/** Rule-based pre-send check Score = share of passed checks, 0-100. */
 export function deliverability(i: CheckInput): Deliverability {
   const words = wordCount(i.body);
   const subjectWords = wordCount(i.subject);

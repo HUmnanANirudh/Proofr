@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Chip, EmptyState, Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const Jobs = z.array(SendJobSchema);
@@ -20,19 +21,8 @@ export function ScheduleBoard({
 }) {
   const [jobs, setJobs] = useState(initialJobs);
   const [s, setS] = useState(initialSettings);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, msg, run } = useAction();
 
-  const run = async (fn: () => Promise<string>) => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      setMsg({ ok: true, text: await fn() });
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-    setBusy(false);
-  };
   const refresh = async () => setJobs(Jobs.parse(await api("/outreach/outreach/schedule")));
 
   const saveSettings = () =>

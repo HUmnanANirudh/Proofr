@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Chip, EmptyState, Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
 const List = z.array(ResumeSchema);
 export const RESUMES_CHANGED = "resumes-changed";
@@ -15,8 +16,7 @@ export const RESUMES_CHANGED = "resumes-changed";
 export function ResumeLibrary() {
   const [list, setList] = useState<Resume[] | null>(null);
   const [label, setLabel] = useState("");
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, msg, setMsg, run } = useAction();
   const input = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -32,17 +32,6 @@ export function ResumeLibrary() {
     window.addEventListener(RESUMES_CHANGED, load);
     return () => window.removeEventListener(RESUMES_CHANGED, load);
   }, [load]);
-
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      await fn();
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-    setBusy(false);
-  };
 
   const upload = (file: File | undefined) =>
     file &&

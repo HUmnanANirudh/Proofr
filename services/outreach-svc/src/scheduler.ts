@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { drafts, people, companies, sendJobs, sendingSettings } from "@coldmail/db";
+import { companies, drafts, getDb, people, sendJobs, sendingSettings } from "@coldmail/db";
 import {
   DEFAULT_SETTINGS,
   planSlots,
@@ -8,7 +8,7 @@ import {
   type Settings,
 } from "@coldmail/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { deliver, getDb, latestEvent, resolveResume } from "./outreach";
+import { deliver, latestEvent, resolveResume } from "./outreach";
 
 const MAX_ATTEMPTS = 3; // the first try plus 2 retries
 const BACKOFF_MS = 5 * 60_000;

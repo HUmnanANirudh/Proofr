@@ -1,10 +1,7 @@
 import "server-only";
-import { companies, createDb, emails, people, scrapeResults } from "@coldmail/db";
-import { and, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { companies, emails, getDb, people, scrapeResults } from "@coldmail/db";
+import { and, count, desc, eq, ilike, inArray, like, or, sql } from "drizzle-orm";
 import { toCsv } from "./csv";
-
-let cached: ReturnType<typeof createDb>["db"] | undefined;
-const getDb = () => (cached ??= createDb().db);
 
 export async function stats() {
   const db = getDb();
@@ -43,9 +40,7 @@ export async function stats() {
   };
 }
 
-export type Staged = typeof scrapeResults.$inferSelect;
-
-export async function pendingResults(): Promise<Staged[]> {
+export async function pendingResults(): Promise<(typeof scrapeResults.$inferSelect)[]> {
   return getDb()
     .select()
     .from(scrapeResults)
@@ -104,7 +99,12 @@ export async function review(ids: number[], action: "approve" | "reject") {
       if (r.email && r.emailStatus) {
         await db
           .delete(emails)
-          .where(and(eq(emails.personId, personId), eq(emails.method, "scraper")));
+          .where(
+            and(
+              eq(emails.personId, personId),
+              or(eq(emails.method, "scraper"), like(emails.method, "finder:%")),
+            ),
+          );
         await db.insert(emails).values({
           personId,
           address: r.email,

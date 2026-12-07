@@ -42,6 +42,7 @@ pnpm --filter @coldmail/data-pipeline ingest:non-yc && pnpm --filter @coldmail/d
 pnpm dev                 # web on :3000, services on :4001-4004
 pnpm dispatch:watch      # optional: sends due scheduled emails every 30 s
 cd services/scraper-svc && uv run scraper serve   # optional: the admin panel's scraper, on :4005
+# uv run scraper crawl --domains FILE | verify [--people]   (the same jobs from the CLI)
 ```
 
 | Variable | Purpose |
@@ -75,12 +76,12 @@ services/           profile (CV, facts, resumes), match (ranking, explore, lists
 packages/shared     zod contracts, ranking score, deliverability rules, slot planner (services never import each other)
 packages/db         Drizzle schema, migrations, client   packages/llm  groq | ollama | template
 packages/storage    local file storage and the resume library
-tools/              data-pipeline (YC + Wikipedia ingest), email-finder (Node MX + SMTP probe + report)
+tools/              data-pipeline (YC + Wikipedia ingest and import), dispatch-watch
 ```
 
 Ranking is a deterministic weighted sum with a label for every matched signal, not an LLM
 (`packages/shared/src/scoring.ts`). Method, measured numbers and trade-offs are in
-[`docs/METHODOLOGY.md`](docs/METHODOLOGY.md); every choice and its reason is in [`DECISIONS.md`](DECISIONS.md).
+[`docs/METHODOLOGY.md`](docs/METHODOLOGY.md); the layout and contracts are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and every choice with its reason in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What is real and what is not
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const EmailStatusSchema = z.enum(["valid", "catch_all", "invalid", "unknown"]);
+const EmailStatusSchema = z.enum(["valid", "catch_all", "invalid", "unknown"]);
 
 export const PersonListItemSchema = z.object({
   id: z.number(),

@@ -1,4 +1,4 @@
-import { companies, createDb, drafts, people, userProfile } from "@coldmail/db";
+import { companies, drafts, getDb, people, userProfile } from "@coldmail/db";
 import { json, LlmUnavailable } from "@coldmail/llm";
 import {
   scoreCandidate,
@@ -10,9 +10,6 @@ import {
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { templateDraft } from "./template";
-
-let cached: ReturnType<typeof createDb>["db"] | undefined;
-const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
 
 const toDraft = (r: typeof drafts.$inferSelect): Draft => ({
   id: r.id,

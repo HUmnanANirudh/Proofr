@@ -1,7 +1,6 @@
-import { emails, listMembers, lists } from "@coldmail/db";
+import { emails, getDb, listMembers, lists } from "@coldmail/db";
 import type { List, ListDetail } from "@coldmail/shared";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
-import { getDb } from "./db";
 import { listPeople } from "./people";
 
 export async function allLists(): Promise<List[]> {

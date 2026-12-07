@@ -1,7 +1,6 @@
-import { companies, emails, people } from "@coldmail/db";
+import { companies, emails, getDb, people } from "@coldmail/db";
 import type { PersonDetail, PersonListItem } from "@coldmail/shared";
 import { desc, eq } from "drizzle-orm";
-import { getDb } from "./db";
 
 const cols = {
   id: people.id,

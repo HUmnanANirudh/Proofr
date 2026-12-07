@@ -1,4 +1,4 @@
-"""HTTP API for the admin panel (SCRAPER_SVC_URL). Contract: PHASE2.md §1."""
+"""HTTP API for the admin panel (SCRAPER_SVC_URL). Contract: docs/ARCHITECTURE.md."""
 
 import socket
 from typing import Literal
@@ -12,8 +12,9 @@ app = FastAPI(title="scraper-svc")
 
 
 class JobIn(BaseModel):
-    type: Literal["ingest_yc", "crawl", "verify"]
+    type: Literal["crawl", "verify"]
     domains: list[str] = Field(default_factory=list, max_length=500)
+    people: bool = False  # verify: also stage every founder already in the database
 
 
 def port25() -> bool:
@@ -33,7 +34,7 @@ def health() -> dict:
 def create_job(body: JobIn, tasks: BackgroundTasks) -> dict:
     if body.type == "crawl" and not body.domains:
         raise HTTPException(422, "crawl needs domains")
-    payload = {"domains": body.domains} if body.domains else {}
+    payload = {"domains": body.domains} if body.type == "crawl" else {"people": body.people}
     job_id = jobs.start(body.type, payload)
     tasks.add_task(jobs.run, job_id, body.type, payload)
     return {"jobId": job_id}

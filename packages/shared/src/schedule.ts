@@ -23,7 +23,7 @@ export const SettingsSchema = z
   .refine((s) => s.minGapS <= s.maxGapS, { message: "min gap must not exceed max gap" });
 export type Settings = z.infer<typeof SettingsSchema>;
 
-/** D-024 defaults: Tue-Thu, 09:30-11:30 recipient time, 20 a day, 3-8 minutes apart. */
+/** D-034 defaults: Tue-Thu, 09:30-11:30 recipient time, 20 a day, 3-8 minutes apart. */
 export const DEFAULT_SETTINGS: Settings = {
   timezone: "Asia/Kolkata",
   days: [2, 3, 4],
@@ -39,7 +39,7 @@ export const ScheduleRequestSchema = z.object({
   at: z.string().datetime().optional(), // an exact time instead of the next free slot
 });
 
-export const SEND_JOB_STATUSES = ["queued", "sending", "sent", "failed", "cancelled"] as const;
+const SEND_JOB_STATUSES = ["queued", "sending", "sent", "failed", "cancelled"] as const;
 export const SendJobSchema = z.object({
   id: z.number(),
   personId: z.number(),

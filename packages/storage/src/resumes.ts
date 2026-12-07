@@ -3,7 +3,7 @@ import { ResumeSchema, type Resume } from "@coldmail/shared";
 import { z } from "zod";
 import { createStorage, type Storage } from "./storage";
 
-export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 const dir = (userId: number) => `resumes/${userId}`;
 const fileKey = (userId: number, id: string) => `${dir(userId)}/${id}.pdf`;
@@ -82,4 +82,3 @@ export function createResumes(storage: Storage = createStorage()) {
     read: (key: string) => storage.get(key),
   };
 }
-export type Resumes = ReturnType<typeof createResumes>;

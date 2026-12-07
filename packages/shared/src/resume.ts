@@ -8,6 +8,3 @@ export const ResumeSchema = z.object({
   sha256: z.string(),
 });
 export type Resume = z.infer<typeof ResumeSchema>;
-
-/** A draft's resume choice: null = the default resume, "none" = no attachment, else a resume id. */
-export const ResumeChoiceSchema = z.string().nullable();

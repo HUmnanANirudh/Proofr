@@ -8,6 +8,7 @@ import { EmailBadge } from "@/components/email-badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
 const MAX_BATCH = 20;
 
@@ -16,8 +17,7 @@ export function ListsBoard({ initial }: { initial: List[] }) {
   const [lists, setLists] = useState(initial);
   const [openId, setOpenId] = useState<number | null>(initial[0]?.id ?? null);
   const [detail, setDetail] = useState<ListDetail | null>(null);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, msg, setMsg, run } = useAction();
 
   const reload = async () => setLists(z.array(ListSchema).parse(await api("/match/lists")));
   useEffect(() => {
@@ -27,16 +27,6 @@ export function ListsBoard({ initial }: { initial: List[] }) {
       .catch((e: Error) => setMsg({ ok: false, text: e.message }));
   }, [openId]);
 
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true);
-    setMsg(null);
-    try {
-      await fn();
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-    setBusy(false);
-  };
   const remove = (personId: number) =>
     run(async () => {
       await api(`/match/lists/${openId}/members/${personId}`, jsonInit("DELETE"));

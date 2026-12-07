@@ -11,7 +11,7 @@ async function post(url: string, init: RequestInit): Promise<unknown> {
   return res.json();
 }
 
-export async function complete(prompt: string, opts: { json?: boolean } = {}): Promise<string> {
+async function complete(prompt: string, opts: { json?: boolean } = {}): Promise<string> {
   const provider = process.env.LLM_PROVIDER ?? "template";
   try {
     if (provider === "groq") {

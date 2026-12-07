@@ -9,10 +9,7 @@
     "test": "turbo run test",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "dispatch:watch": "node --env-file=.env scripts/dispatch-watch.mjs"
-  },
-  "dependencies": {
-    "@neon/config": "^1.14.17"
+    "dispatch:watch": "node --env-file=.env tools/dispatch-watch.mjs"
   },
   "devDependencies": {
     "@coldmail/config": "workspace:*",

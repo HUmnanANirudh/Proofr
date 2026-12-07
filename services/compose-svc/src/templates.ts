@@ -1,9 +1,7 @@
-import { createDb, templates } from "@coldmail/db";
+import { getDb, templates } from "@coldmail/db";
 import type { Template } from "@coldmail/shared";
 import { desc, eq } from "drizzle-orm";
 
-let cached: ReturnType<typeof createDb>["db"] | undefined;
-const getDb = () => (cached ??= createDb().db);
 const pick = (r: typeof templates.$inferSelect): Template => ({
   id: r.id,
   name: r.name,

@@ -18,7 +18,7 @@ const chain: Record<string, unknown> = new Proxy(
 
 vi.mock("@coldmail/db", async (orig) => ({
   ...(await orig<object>()),
-  createDb: () => ({ db: chain, sql: {} }),
+  getDb: () => chain,
 }));
 vi.mock("./mail", () => ({ sendMail }));
 const files: Record<string, Buffer> = { "resumes/1/a.pdf": Buffer.from("%PDF-1.4") };

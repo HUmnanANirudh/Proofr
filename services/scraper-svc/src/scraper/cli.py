@@ -1,11 +1,11 @@
-"""CLI: `scraper crawl --domains FILE`, `verify --pending`, `ingest-yc`, `serve`."""
+"""CLI: `scraper crawl --domains FILE`, `verify [--people]`, `serve`."""
 
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from . import jobs, report
+from . import jobs
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -19,25 +19,14 @@ def crawl(domains: Annotated[Path, typer.Option(help="text file, one domain per 
 
 @app.command()
 def verify(
-    pending: Annotated[bool, typer.Option(help="verify founders still without an address")] = True,
+    people: Annotated[
+        bool, typer.Option(help="also stage every founder already in the database")
+    ] = False,
     no_smtp: Annotated[bool, typer.Option(help="MX and patterns only, no SMTP probes")] = False,
 ) -> None:
-    """Find and verify addresses for staged founders."""
-    if not pending:
-        raise typer.BadParameter("only --pending is supported")
-    jobs.run(jobs.start("verify", {}), "verify", {}, smtp=not no_smtp)
-
-
-@app.command("ingest-yc")
-def ingest_yc() -> None:
-    """List new India YC company domains from the open yc-oss dataset."""
-    jobs.run(jobs.start("ingest_yc", {}), "ingest_yc", {})
-
-
-@app.command("report")
-def write_report() -> None:
-    """Write data/email_report.md from staging."""
-    report.write()
+    """Find and verify addresses for staged founders (approve them in /admin/review)."""
+    payload = {"people": people}
+    jobs.run(jobs.start("verify", payload), "verify", payload, smtp=not no_smtp)
 
 
 @app.command()

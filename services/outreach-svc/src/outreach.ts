@@ -1,17 +1,19 @@
-import { companies, createDb, drafts, emails, outreachEvents, people } from "@coldmail/db";
-import { STATUSES, type BoardCard, type SendResult, type Status } from "@coldmail/shared";
+import { companies, drafts, getDb, emails, outreachEvents, people } from "@coldmail/db";
+import {
+  DEMO_USER_ID,
+  STATUSES,
+  type BoardCard,
+  type SendResult,
+  type Status,
+} from "@coldmail/shared";
 import { desc, eq } from "drizzle-orm";
 import { createResumes } from "@coldmail/storage";
 import { sendMail } from "./mail";
 import { cancelQueued } from "./scheduler";
 import { isSafeMode, resolveRecipient } from "./safe";
 
-const USER = 1; // the demo user (D-018)
 const resumes = createResumes();
-export const resolveResume = (choice: string | null) => resumes.resolve(USER, choice);
-
-let cached: ReturnType<typeof createDb>["db"] | undefined;
-export const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
+export const resolveResume = (choice: string | null) => resumes.resolve(DEMO_USER_ID, choice);
 
 /** The one send path: SAFE_MODE resolution, mail, and the tracker event. Manual and scheduled sends both use it. */
 export async function deliver(
@@ -61,7 +63,7 @@ export async function deliver(
 export async function sendDraft(draftId: number): Promise<SendResult | null> {
   const [d] = await getDb().select().from(drafts).where(eq(drafts.id, draftId));
   if (!d) return null;
-  const r = await resumes.resolve(USER, d.resumeId);
+  const r = await resumes.resolve(DEMO_USER_ID, d.resumeId);
   return deliver(d.personId, { ...d, resumeKey: r?.key }, d.id);
 }
 

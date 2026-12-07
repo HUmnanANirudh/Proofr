@@ -94,7 +94,17 @@ def set_verdict(result_id: int, email: str, status: str, confidence: int) -> Non
         )
 
 
-def company_domains() -> set[str]:
+def stage_people(job_id: int) -> int:
+    """Copy founders already in the database into staging so they can be verified and approved."""
     with connect() as c:
-        rows = c.execute("select domain from companies where domain is not null").fetchall()
-        return {r["domain"] for r in rows}
+        return c.execute(
+            "insert into scrape_results (job_id, company_domain, person_name, title, source_url)"
+            " select %s, c.domain, p.name, p.title, coalesce(p.source_urls[1], c.source_url)"
+            " from people p join companies c on c.id = p.company_id"
+            " where c.domain is not null"
+            " and not exists (select 1 from scrape_results r where r.company_domain = c.domain"
+            "   and lower(r.person_name) = lower(p.name) and r.review = 'pending')"
+            " and not exists (select 1 from emails e"
+            "   where e.person_id = p.id and e.method = 'scraper')",
+            (job_id,),
+        ).rowcount

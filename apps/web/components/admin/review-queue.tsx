@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Chip, EmptyState, Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
 type Row = {
   id: number;
@@ -25,27 +26,19 @@ const Outcome = z.object({
 export function ReviewQueue({ initial }: { initial: Row[] }) {
   const [rows, setRows] = useState(initial);
   const [picked, setPicked] = useState<Set<number>>(new Set());
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, msg, run } = useAction();
 
-  const act = async (ids: number[], action: "approve" | "reject") => {
-    if (ids.length === 0) return;
-    setBusy(true);
-    setMsg(null);
-    try {
-      const out = Outcome.parse(await api("/admin/review", jsonInit("POST", { ids, action })));
-      const refreshed = (await api("/admin/review")) as Row[];
-      setRows(refreshed);
-      setPicked(new Set());
-      setMsg({
-        ok: out.skipped.length === 0,
-        text: `${action === "approve" ? `Approved ${out.approved}` : `Rejected ${out.rejected}`}.${out.skipped.length ? ` Skipped: ${out.skipped.join("; ")}` : ""}`,
-      });
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-    setBusy(false);
-  };
+  const act = (ids: number[], action: "approve" | "reject") =>
+    ids.length === 0
+      ? undefined
+      : run(async () => {
+          const out = Outcome.parse(await api("/admin/review", jsonInit("POST", { ids, action })));
+          setRows((await api("/admin/review")) as Row[]);
+          setPicked(new Set());
+          const done =
+            action === "approve" ? `Approved ${out.approved}` : `Rejected ${out.rejected}`;
+          return `${done}.${out.skipped.length ? ` Skipped: ${out.skipped.join("; ")}` : ""}`;
+        });
   const toggle = (id: number) =>
     setPicked((p) => {
       const n = new Set(p);

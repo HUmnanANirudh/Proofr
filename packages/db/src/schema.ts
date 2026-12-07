@@ -8,7 +8,6 @@ import {
   serial,
   text,
   timestamp,
-  vector,
 } from "drizzle-orm/pg-core";
 
 export type Education = { school: string; degree?: string; year?: number };
@@ -30,7 +29,6 @@ export const companies = pgTable("companies", {
   isHiring: boolean("is_hiring").notNull().default(false),
   source: text("source").notNull(),
   sourceUrl: text("source_url").notNull(),
-  embedding: vector("embedding", { dimensions: 384 }),
 });
 
 export const people = pgTable("people", {

@@ -43,6 +43,13 @@
       "when": 1796616066376,
       "tag": "0005_tired_orphan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796618233023,
+      "tag": "0006_nosy_talisman",
+      "breakpoints": true
     }
   ]
 }

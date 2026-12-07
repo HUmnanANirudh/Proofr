@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const STATUSES = ["drafted", "sent", "replied", "meeting", "closed", "no_reply"] as const;
-export const StatusSchema = z.enum(STATUSES);
+const StatusSchema = z.enum(STATUSES);
 export type Status = z.infer<typeof StatusSchema>;
 
 export const SendRequestSchema = z.object({ draftId: z.number().int() });

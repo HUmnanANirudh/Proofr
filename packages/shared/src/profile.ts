@@ -32,3 +32,6 @@ export const ExtractRequestSchema = z.object({
     .default({}),
 });
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
+
+/** The seeded demo user that owns everything until real auth exists (D-018). */
+export const DEMO_USER_ID = 1;

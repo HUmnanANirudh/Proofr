@@ -4,10 +4,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-import httpx
-
 from . import db
-from .config import ROOT, USER_AGENT
 from .extract import Founder, emails, founders
 from .fetch import Fetcher
 from .patterns import candidates, infer_pattern
@@ -15,7 +12,6 @@ from .verify import Verifier
 
 Log = Callable[[str], None]
 Progress = Callable[[int], None]
-YC_ALL = "https://yc-oss.github.io/api/companies/all.json"
 DOMAIN = re.compile(r"^[a-z0-9.-]+\.[a-z]{2,}$")
 
 
@@ -71,28 +67,3 @@ def verify_pending(
             stats[verdict.status] += 1
         progress(round((i + 1) * 100 / len(rows)))
     return stats
-
-
-def ingest_yc(log: Log, progress: Progress) -> dict:
-    """Active India-HQ YC companies not yet in the database, written to data/yc_new_domains.txt."""
-    res = httpx.get(
-        YC_ALL, headers={"User-Agent": USER_AGENT}, timeout=30
-    )  # open dataset, no robots.txt
-    res.raise_for_status()
-    india = [
-        c for c in res.json()
-        if c.get("status") == "Active" and "India" in (c.get("all_locations") or "")
-    ]  # fmt: skip
-    known = db.company_domains()
-    new: list[str] = []
-    for c in india:
-        host = re.sub(r"^www\.", "", re.sub(r"^https?://", "", c.get("website") or "")).split("/")[
-            0
-        ]
-        if DOMAIN.match(host.lower()) and host.lower() not in known:
-            new.append(host.lower())
-    out = ROOT / "data" / "yc_new_domains.txt"
-    out.write_text("\n".join(sorted(set(new))) + "\n")
-    log(f"{len(india)} India YC companies, {len(set(new))} new domains written to {out.name}")
-    progress(100)
-    return {"india": len(india), "new_domains": len(set(new))}
