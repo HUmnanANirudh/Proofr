@@ -321,6 +321,25 @@ importers:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(supports-color@7.2.0)
 
+  packages/storage:
+    dependencies:
+      '@coldmail/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@coldmail/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(supports-color@7.2.0)
+
   services/compose-svc:
     dependencies:
       '@coldmail/db':
@@ -391,6 +410,9 @@ importers:
       '@coldmail/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@coldmail/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       drizzle-orm:
         specifier: ^0.36.4
         version: 0.36.4(@types/react@19.3.3)(kysely@0.29.9)(postgres@3.4.10)(react@19.3.1)
@@ -431,6 +453,9 @@ importers:
       '@coldmail/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@coldmail/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       drizzle-orm:
         specifier: ^0.36.4
         version: 0.36.4(@types/react@19.3.3)(kysely@0.29.9)(postgres@3.4.10)(react@19.3.1)
@@ -456,6 +481,8 @@ importers:
       vitest:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)(supports-color@7.2.0)
+
+  services/scraper-svc: {}
 
   tools/data-pipeline:
     dependencies:

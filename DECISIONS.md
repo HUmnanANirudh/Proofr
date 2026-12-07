@@ -146,3 +146,11 @@ covers the dispatcher. `POST /outreach/dispatch` needs the `x-cron-secret` heade
 Slots follow the D-024 defaults (now DECIDED as the starting settings, editable on the Schedule page): Tue-Thu,
 09:30-11:30 in the chosen timezone, 20 a day, 3-8 minutes apart. Retries: 3 attempts, 5 min x attempt backoff.
 A `replied` status cancels that person's queued jobs, both on the status change and at dispatch time.
+
+
+**D-035 — Resume library details** · DECIDED (Mon 7 Dec)
+Resumes live in `packages/storage` (`storage/resumes/<userId>/<id>.pdf` + `index.json`, label, default flag, sha256);
+profile-svc serves `/resumes`, and the CV read at onboarding is added too (a repeat upload of the same file is ignored).
+A draft's `resume_id` is null (the default), `"none"` or a resume id. Scheduling copies the file key into
+`send_jobs.resume_path` (D-025); a missing file fails the send visibly rather than sending without it. The PDF is
+attached as `Resume.pdf` (D-021). PLAN.md's "signed link" is replaced by this, since files are local.

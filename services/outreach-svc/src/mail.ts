@@ -28,6 +28,7 @@ export async function sendMail(msg: {
   to: string;
   subject: string;
   text: string;
+  attachments?: { filename: string; content: Buffer }[];
 }): Promise<{ previewUrl?: string }> {
   const t = await getTransport();
   const info = await t.sendMail({ from: process.env.GMAIL_USER ?? "coldmail@example.com", ...msg });

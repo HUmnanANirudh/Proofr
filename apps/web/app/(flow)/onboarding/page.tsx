@@ -1,4 +1,5 @@
 import { OnboardingForm } from "@/components/onboarding-form";
+import { ResumeLibrary } from "@/components/resume-library";
 import { PageHeader } from "@/components/ui/page";
 
 export default function OnboardingPage() {
@@ -9,6 +10,7 @@ export default function OnboardingPage() {
         Nothing is sent to anyone yet.
       </PageHeader>
       <OnboardingForm />
+      <ResumeLibrary />
     </>
   );
 }

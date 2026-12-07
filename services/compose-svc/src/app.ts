@@ -34,7 +34,7 @@ app.put("/drafts/:id", async (c) => {
   const body = UpdateDraftSchema.safeParse(await c.req.json().catch(() => null));
   const id = Number(c.req.param("id"));
   if (!body.success || !Number.isInteger(id)) return c.json({ error: "invalid request" }, 400);
-  const draft = await updateDraft(id, body.data.subject, body.data.body);
+  const draft = await updateDraft(id, body.data.subject, body.data.body, body.data.resumeId);
   return draft ? c.json(draft) : c.json({ error: "draft not found" }, 404);
 });
 

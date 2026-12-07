@@ -10,6 +10,7 @@ import {
   type Draft,
   type MergeContext,
   type PersonListItem,
+  type Resume,
   type Template,
   type Tone,
 } from "@coldmail/shared";
@@ -34,11 +35,13 @@ export function ReviewWorkspace({
   drafts: initial,
   templates: initialTemplates,
   myName,
+  resumes,
 }: {
   people: PersonListItem[];
   drafts: Draft[];
   templates: Template[];
   myName: string;
+  resumes: Resume[];
 }) {
   const [drafts, setDrafts] = useState<Record<number, Draft>>(
     Object.fromEntries(initial.map((d) => [d.personId, d])),
@@ -74,13 +77,14 @@ export function ReviewWorkspace({
   const subject = d?.subject;
   const body = d?.body;
   const draftId = d?.id;
+  const resumeId = d?.resumeId;
   // Autosave 3 s after the last keystroke. It stores the text as typed, tags and all.
   useEffect(() => {
     if (!dirty || draftId === undefined || subject === undefined || body === undefined) return;
     setAutosave("Saving…");
     const t = setTimeout(async () => {
       try {
-        await api(`/compose/drafts/${draftId}`, jsonInit("PUT", { subject, body }));
+        await api(`/compose/drafts/${draftId}`, jsonInit("PUT", { subject, body, resumeId }));
         setDirty(false);
         setAutosave("Saved");
       } catch {
@@ -88,7 +92,7 @@ export function ReviewWorkspace({
       }
     }, 3000);
     return () => clearTimeout(t);
-  }, [dirty, draftId, subject, body]);
+  }, [dirty, draftId, subject, body, resumeId]);
 
   if (!person || !d) return null;
 
@@ -104,6 +108,7 @@ export function ReviewWorkspace({
     ...filled,
     firstName: ctx.first_name,
     sharedFact: firstFact,
+    hasAttachment: d.resumeId !== "none" && resumes.length > 0,
   });
 
   const edit = (patch: Partial<Draft>) => {
@@ -122,7 +127,8 @@ export function ReviewWorkspace({
     setBusy("");
   };
   const persist = async (text: { subject: string; body: string } = d) => {
-    put(DraftSchema.parse(await api(`/compose/drafts/${d.id}`, jsonInit("PUT", text))));
+    const payload = { ...text, resumeId: d.resumeId };
+    put(DraftSchema.parse(await api(`/compose/drafts/${d.id}`, jsonInit("PUT", payload))));
     setDirty(false);
   };
 
@@ -159,7 +165,10 @@ export function ReviewWorkspace({
   const select = (id: number) => {
     if (dirty) {
       // Flush the pending autosave before the editor switches to someone else.
-      void api(`/compose/drafts/${d.id}`, jsonInit("PUT", { subject: d.subject, body: d.body }));
+      void api(
+        `/compose/drafts/${d.id}`,
+        jsonInit("PUT", { subject: d.subject, body: d.body, resumeId: d.resumeId }),
+      );
       setDirty(false);
     }
     setActiveId(id);
@@ -241,6 +250,33 @@ export function ReviewWorkspace({
           />
         </Field>
 
+        <Field
+          label="Resume to attach"
+          hint={
+            resumes.length === 0
+              ? "Upload one on the About you page. Without it, nothing is attached."
+              : "Attachments on a first email raise spam risk. Choose none to offer it instead."
+          }
+        >
+          <Select
+            value={d.resumeId ?? ""}
+            onChange={(e) => edit({ resumeId: e.target.value || null })}
+            disabled={resumes.length === 0}
+          >
+            <option value="">
+              Default
+              {resumes.find((r) => r.isDefault)
+                ? ` (${resumes.find((r) => r.isDefault)!.label})`
+                : ""}
+            </option>
+            <option value="none">No attachment</option>
+            {resumes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Preview {...filled} />
         <CheckPanel result={check} />
         <TemplateBar

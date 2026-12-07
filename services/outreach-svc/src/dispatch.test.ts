@@ -21,6 +21,10 @@ vi.mock("@coldmail/db", async (orig) => ({
   createDb: () => ({ db: chain, sql: {} }),
 }));
 vi.mock("./mail", () => ({ sendMail }));
+const files: Record<string, Buffer> = { "resumes/1/a.pdf": Buffer.from("%PDF-1.4") };
+vi.mock("@coldmail/storage", () => ({
+  createResumes: () => ({ read: async (k: string) => files[k] ?? null, resolve: async () => null }),
+}));
 
 const { authorised, dispatch } = await import("./scheduler");
 
@@ -80,6 +84,36 @@ describe("dispatch", () => {
     queue.push([job], [{ status: "replied" }], []);
     expect(await dispatch()).toMatchObject({ cancelled: 1, sent: 0 });
     expect(sendMail).not.toHaveBeenCalled();
+  });
+});
+
+describe("resume attachment", () => {
+  const withResume = (path: string) =>
+    queue.push(
+      [{ ...job, resume_path: path }],
+      [],
+      [{ address: "f@x.com" }],
+      [{ name: "A" }],
+      [],
+      [],
+      [],
+    );
+
+  it("attaches the copied resume to a scheduled send", async () => {
+    withResume("resumes/1/a.pdf");
+    expect(await dispatch()).toMatchObject({ sent: 1 });
+    expect(sendMail.mock.calls[0]![0].attachments).toEqual([
+      { filename: "Resume.pdf", content: files["resumes/1/a.pdf"] },
+    ]);
+  });
+
+  it("does not send when the resume file has gone missing", async () => {
+    withResume("resumes/1/gone.pdf");
+    expect(await dispatch()).toMatchObject({ sent: 0, retried: 1 });
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(sets.at(-1)).toMatchObject({
+      lastError: expect.stringMatching(/resume file is missing/),
+    });
   });
 });
 

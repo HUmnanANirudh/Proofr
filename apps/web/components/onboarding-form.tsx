@@ -3,6 +3,7 @@
 import { FileUp, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { RESUMES_CHANGED } from "@/components/resume-library";
 import { UserProfileSchema, type UserProfile } from "@coldmail/shared";
 import { ChipField } from "@/components/chip-field";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export function OnboardingForm() {
           : "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.",
       );
       setProfile(UserProfileSchema.parse(data));
+      window.dispatchEvent(new Event(RESUMES_CHANGED)); // the CV was added to the library
     } catch (e) {
       setError(
         `We couldn't read that CV (${(e as Error).message}). You can still add the details by hand.`,

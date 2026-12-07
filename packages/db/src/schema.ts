@@ -78,6 +78,7 @@ export const drafts = pgTable("drafts", {
   factsUsed: jsonb("facts_used").$type<string[]>().notNull().default([]),
   tone: text("tone"),
   edited: boolean("edited").notNull().default(false),
+  resumeId: text("resume_id"), // null = default resume, "none" = no attachment (D-021)
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

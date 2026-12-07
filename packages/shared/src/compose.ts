@@ -11,6 +11,7 @@ export const DraftSchema = z.object({
   factsUsed: z.array(z.string()),
   tone: z.string().nullable(),
   edited: z.boolean(),
+  resumeId: z.string().nullable(),
 });
 export type Draft = z.infer<typeof DraftSchema>;
 
@@ -22,6 +23,10 @@ export const BatchRequestSchema = z.object({
   personIds: z.array(z.number().int()).min(1).max(20),
   tone: ToneSchema.default("warm"),
 });
-export const UpdateDraftSchema = z.object({ subject: z.string().min(1), body: z.string().min(1) });
+export const UpdateDraftSchema = z.object({
+  subject: z.string().min(1),
+  body: z.string().min(1),
+  resumeId: z.string().nullable().optional(), // omitted = leave as is
+});
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;

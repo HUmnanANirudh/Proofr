@@ -22,6 +22,7 @@ const toDraft = (r: typeof drafts.$inferSelect): Draft => ({
   factsUsed: r.factsUsed,
   tone: r.tone,
   edited: r.edited,
+  resumeId: r.resumeId,
 });
 
 export async function composeDraft(personId: number, tone: Tone): Promise<Draft | null> {
@@ -84,10 +85,11 @@ export async function updateDraft(
   id: number,
   subject: string,
   body: string,
+  resumeId?: string | null,
 ): Promise<Draft | null> {
   const [r] = await getDb()
     .update(drafts)
-    .set({ subject, body, edited: true })
+    .set({ subject, body, edited: true, ...(resumeId !== undefined && { resumeId }) })
     .where(eq(drafts.id, id))
     .returning();
   return r ? toDraft(r) : null;

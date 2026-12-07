@@ -1,9 +1,14 @@
 import { companies, createDb, drafts, emails, outreachEvents, people } from "@coldmail/db";
 import { STATUSES, type BoardCard, type SendResult, type Status } from "@coldmail/shared";
 import { desc, eq } from "drizzle-orm";
+import { createResumes } from "@coldmail/storage";
 import { sendMail } from "./mail";
 import { cancelQueued } from "./scheduler";
 import { isSafeMode, resolveRecipient } from "./safe";
+
+const USER = 1; // the demo user (D-018)
+const resumes = createResumes();
+export const resolveResume = (choice: string | null) => resumes.resolve(USER, choice);
 
 let cached: ReturnType<typeof createDb>["db"] | undefined;
 export const getDb = () => (cached ??= createDb().db); // lazy: importing the app never needs DATABASE_URL
@@ -11,7 +16,7 @@ export const getDb = () => (cached ??= createDb().db); // lazy: importing the ap
 /** The one send path: SAFE_MODE resolution, mail, and the tracker event. Manual and scheduled sends both use it. */
 export async function deliver(
   personId: number,
-  msg: { subject: string; body: string },
+  msg: { subject: string; body: string; resumeKey?: string | null },
   draftId: number | null,
 ): Promise<SendResult> {
   const db = getDb();
@@ -32,7 +37,14 @@ export async function deliver(
   const banner = safeMode
     ? `[SAFE MODE: this would have gone to ${p?.name ?? "a founder"}]\n\n`
     : "";
-  const { previewUrl } = await sendMail({ to, subject: msg.subject, text: banner + msg.body });
+  const pdf = msg.resumeKey ? await resumes.read(msg.resumeKey) : null;
+  if (msg.resumeKey && !pdf) throw new Error("The resume file is missing. Upload it again.");
+  const { previewUrl } = await sendMail({
+    to,
+    subject: msg.subject,
+    text: banner + msg.body,
+    ...(pdf && { attachments: [{ filename: "Resume.pdf", content: pdf }] }),
+  });
 
   const prev = await latestEvent(personId);
   await db.insert(outreachEvents).values({
@@ -48,7 +60,9 @@ export async function deliver(
 
 export async function sendDraft(draftId: number): Promise<SendResult | null> {
   const [d] = await getDb().select().from(drafts).where(eq(drafts.id, draftId));
-  return d ? deliver(d.personId, d, d.id) : null;
+  if (!d) return null;
+  const r = await resumes.resolve(USER, d.resumeId);
+  return deliver(d.personId, { ...d, resumeKey: r?.key }, d.id);
 }
 
 export const latestEvent = async (personId: number) =>

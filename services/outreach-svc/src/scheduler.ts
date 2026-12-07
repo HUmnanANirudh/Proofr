@@ -8,7 +8,7 @@ import {
   type Settings,
 } from "@coldmail/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { deliver, getDb, latestEvent } from "./outreach";
+import { deliver, getDb, latestEvent, resolveResume } from "./outreach";
 
 const MAX_ATTEMPTS = 3; // the first try plus 2 retries
 const BACKOFF_MS = 5 * 60_000;
@@ -76,15 +76,19 @@ export async function schedule(draftIds: number[], at?: string): Promise<SendJob
   } else {
     times = planSlots({ now: new Date(), count: rows.length, settings, taken: busy });
   }
-  await db.insert(sendJobs).values(
-    rows.map((d, i) => ({
+  const values = [];
+  for (const [i, d] of rows.entries()) {
+    const resume = await resolveResume(d.resumeId); // copied now, so the job never depends on the draft
+    values.push({
       draftId: d.id,
       personId: d.personId,
       subject: d.subject,
       body: d.body,
+      resumePath: resume?.key ?? null,
       scheduledAt: times[i]!,
-    })),
-  );
+    });
+  }
+  await db.insert(sendJobs).values(values);
   return listJobs();
 }
 
@@ -132,7 +136,7 @@ export async function dispatch(): Promise<{
       select id from send_jobs where status = 'queued' and scheduled_at <= now()
       order by scheduled_at limit ${BATCH} for update skip locked
     )
-    returning id, person_id, draft_id, subject, body, attempts`);
+    returning id, person_id, draft_id, subject, body, resume_path, attempts`);
 
   for (const job of claimed as unknown as {
     id: number;
@@ -140,6 +144,7 @@ export async function dispatch(): Promise<{
     draft_id: number | null;
     subject: string;
     body: string;
+    resume_path: string | null;
     attempts: number;
   }[]) {
     const replied = (await latestEvent(job.person_id))?.status === "replied";
@@ -152,7 +157,7 @@ export async function dispatch(): Promise<{
       continue;
     }
     try {
-      await deliver(job.person_id, job, job.draft_id);
+      await deliver(job.person_id, { ...job, resumeKey: job.resume_path }, job.draft_id);
       await db
         .update(sendJobs)
         .set({ status: "sent", sentAt: new Date(), lastError: null })

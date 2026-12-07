@@ -2,7 +2,7 @@
 
 _The AI tool updates this file after every stage. Newest notes at the top of the log._
 
-**Now:** S0–S7, S9–S13 built · **Next:** S14 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
+**Now:** S0–S7, S9–S14 built · **Next:** S15 (S8 deploy still needs you) · **Live URL:** — · **Repo:** —
 
 ## Stages
 
@@ -18,7 +18,7 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 - [x] S11 Python scraper-svc (replaces S3 if S3 isn't done)
 - [x] S12 Mail editor + templates + deliverability check
 - [x] S13 Scheduler + dispatcher
-- [ ] S14 Resume library
+- [x] S14 Resume library
 - [ ] S15 Admin panel
 - [ ] S16 Database explorer + lists
 - [x] S9 UI polish (after building stops at 15:30)
@@ -58,3 +58,5 @@ _The AI tool updates this file after every stage. Newest notes at the top of the
 ### S12 — 2026-12-07 · built: merge tags (`{{first_name}}`, `{{company}}`, `{{shared_fact}}`, `{{my_name}}`) with live preview; rule-based deliverability check (8 rules, score /100) in `packages/shared/mail.ts`; templates table (migration 0002) + `/templates` routes in compose-svc; template bar (use/save/duplicate/delete); 3 s autosave with flush on switching person; tags filled in for good on send; 3 new tests · skipped: TipTap and bold/link formatting (D-033); attachment rule has no input until S14; deliverability is advisory and doesn't block sending · risks: autosave keeps raw tags, so an unsent draft reloads with `{{tags}}`; the UI was checked over HTTP (templates API, review page renders) but not clicked through in a browser · next: S13 scheduler
 
 ### S13 — 2026-12-07 · built: slot planner in `packages/shared` (weekday filter, recipient-local window, daily cap, random 3-8 min gap, DST-safe; 8 tests); `send_jobs` + `sending_settings` (migration 0003); outreach-svc `/outreach/schedule` (create, list, cancel), `/outreach/settings`, `/outreach/dispatch` (CRON_SECRET, `FOR UPDATE SKIP LOCKED`, retries, reply stop rule) on the same `deliver()` path as manual sends (5 tests incl. SAFE_MODE); Schedule page (settings, queue, Send due now), Schedule this / Schedule all in Drafts, `pnpm dispatch:watch`; D-034 · skipped: exact-time picker in the UI (the API accepts `at`); resume path is stored but unused until S14; pg_cron (cut line 5) · risks: you must set `CRON_SECRET` and `TEST_RECIPIENT` in `.env` (dispatch fails closed without them); jobs stuck in `sending` after a crash are not reclaimed; live check used Ethereal with a throwaway recipient and the test rows were deleted · next: S14 resume library
+
+### S14 — 2026-12-07 · built: `packages/storage` (put/get/list/delete over `STORAGE_DIR`, path-escape guard) and a resume library on top (several PDFs, labels, default, duplicate and non-PDF rejection, serialised index writes; 6 tests); profile-svc `/resumes` (list, upload, make default, delete) and the onboarding CV joins the library; `drafts.resume_id` (migration 0004) with a resume picker in the editor feeding the deliverability attachment check; the PDF is attached on manual and scheduled sends (copied into `send_jobs.resume_path`); Your resumes section on About you; 2 dispatch tests; D-035 · skipped: hosted share link (D-021, needs public file serving); drafts are still in Postgres, not local files (D-025 says local, unchanged since S6) · risks: `storage/` must exist on the machine that sends (local app only); deleting a resume that a queued job uses makes that job fail with a clear error; checked over HTTP, not clicked through in a browser · next: S15 admin panel

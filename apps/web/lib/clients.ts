@@ -5,6 +5,7 @@ import {
   PersonDetailSchema,
   PersonListItemSchema,
   RankedPersonSchema,
+  ResumeSchema,
   SendJobSchema,
   SettingsSchema,
   TemplateSchema,
@@ -14,6 +15,7 @@ import {
   type PersonDetail,
   type PersonListItem,
   type RankedPerson,
+  type Resume,
   type SendJob,
   type Settings,
   type Template,
@@ -76,3 +78,6 @@ export const getJobs = (): Promise<SendJob[]> =>
   call("outreach", "/outreach/schedule", z.array(SendJobSchema));
 export const getSettings = async (): Promise<Settings> =>
   SettingsSchema.parse(await call("outreach", "/outreach/settings", z.unknown()));
+
+export const getResumes = async (): Promise<Resume[]> =>
+  z.array(ResumeSchema).parse(await call("profile", "/resumes", z.unknown()));

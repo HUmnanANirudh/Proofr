@@ -1,13 +1,14 @@
 import { ReviewWorkspace } from "@/components/review-workspace";
 import { EmptyState, PageHeader } from "@/components/ui/page";
-import { getDrafts, getPeople, getProfile, getTemplates } from "@/lib/clients";
+import { getDrafts, getPeople, getProfile, getResumes, getTemplates } from "@/lib/clients";
 
 export default async function ReviewPage() {
-  const [people, drafts, templates, profile] = await Promise.all([
+  const [people, drafts, templates, profile, resumes] = await Promise.all([
     getPeople(),
     getDrafts(),
     getTemplates(),
     getProfile(),
+    getResumes(),
   ]);
   const withDrafts = people.filter((p) => drafts.some((d) => d.personId === p.id));
   return (
@@ -26,6 +27,7 @@ export default async function ReviewPage() {
           drafts={drafts}
           templates={templates}
           myName={profile.name}
+          resumes={resumes}
         />
       )}
     </>
