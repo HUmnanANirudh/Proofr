@@ -69,7 +69,7 @@ pnpm --filter @coldmail/web e2e                                  # HTTP tests: C
 A pnpm and Turborepo monorepo. Next.js 16 for the web app, four small Hono services behind it, and one Python service.
 
 ```
-apps/web            Next.js UI, admin panel, /api/<service> proxy (services mount in-process, or are forwarded over HTTP)
+apps/web            Next.js UI (server pages, client leaves, components per feature), admin panel, /api/<service> proxy
 services/           profile (CV, facts, resumes), match (ranking, explore, lists), compose (drafts, templates),
                     outreach (send, scheduler, tracker), scraper-svc (Python: crawl, verify; staging tables only)
 packages/shared     zod contracts, ranking score, deliverability rules, slot planner (services never import each other)

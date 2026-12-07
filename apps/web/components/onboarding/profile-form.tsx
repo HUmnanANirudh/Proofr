@@ -1,123 +1,32 @@
 "use client";
 
-import { FileUp, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { RESUMES_CHANGED } from "@/components/resume-library";
-import { UserProfileSchema, type UserProfile } from "@coldmail/shared";
-import { ChipField } from "@/components/chip-field";
+import { useState } from "react";
+import type { UserProfile } from "@coldmail/shared";
+import { CvUpload } from "@/components/onboarding/cv-upload";
+import { ChipField } from "@/components/shared/chip-field";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
-const EMPTY: UserProfile = UserProfileSchema.parse({});
-
-export function OnboardingForm() {
+export function ProfileForm({ initial }: { initial: UserProfile }) {
   const router = useRouter();
-  const [file, setFile] = useState<File | null>(null);
-  const [profile, setProfile] = useState<UserProfile>(EMPTY);
-  const [busy, setBusy] = useState<"" | "reading" | "saving">("");
-  const [error, setError] = useState("");
-  const [note, setNote] = useState("");
-
-  useEffect(() => {
-    api("/profile/profile")
-      .then((p) => setProfile(UserProfileSchema.parse(p)))
-      .catch(() => {}); // nothing saved yet: start empty
-  }, []);
-
-  const pick = (f: File | undefined) => {
-    if (!f) return;
-    if (f.type !== "application/pdf")
-      return setError("That doesn't look like a PDF. Export your CV as a PDF and try again.");
-    if (f.size > 5 * 1024 * 1024) return setError("That PDF is over 5 MB. Try a smaller export.");
-    setError("");
-    setFile(f);
-  };
-
-  const read = async () => {
-    if (!file) return;
-    setBusy("reading");
-    setError("");
-    setNote("");
-    try {
-      const form = new FormData();
-      form.append("file", file);
-      const { text } = await api<{ text: string }>("/profile/profile/parse", {
-        method: "POST",
-        body: form,
-      });
-      const data = await api(
-        "/profile/profile/extract",
-        jsonInit("POST", {
-          text,
-          answers: {
-            hometown: profile.hometown,
-            interests: profile.interests,
-            targetRoles: profile.targetRoles,
-            sectors: profile.sectors,
-          },
-        }),
-      );
-      setNote(
-        "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.",
-      );
-      setProfile(UserProfileSchema.parse(data));
-      window.dispatchEvent(new Event(RESUMES_CHANGED)); // the CV was added to the library
-    } catch (e) {
-      setError(
-        `We couldn't read that CV (${(e as Error).message}). You can still add the details by hand.`,
-      );
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const save = async () => {
-    setBusy("saving");
-    setError("");
-    try {
+  const [profile, setProfile] = useState(initial);
+  const { busy, msg, run } = useAction();
+  const set = (patch: Partial<UserProfile>) => setProfile({ ...profile, ...patch });
+  const save = () =>
+    run(async () => {
       await api("/profile/profile", jsonInit("PUT", profile));
       router.push("/people");
-    } catch (e) {
-      setError(`We couldn't save that (${(e as Error).message}). Please try again.`);
-      setBusy("");
-    }
-  };
-
-  const set = (patch: Partial<UserProfile>) => setProfile({ ...profile, ...patch });
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="space-y-6">
-        <label
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            pick(e.dataTransfer.files[0]);
-          }}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border bg-surface p-8 text-center transition-colors hover:border-primary/50 focus-within:border-primary"
-        >
-          <FileUp className="size-6 text-primary" />
-          <span className="font-medium">
-            {file ? file.name : "Drop your CV here, or click to choose"}
-          </span>
-          <span className="text-sm text-muted">
-            PDF, up to 5 MB. It stays on your machine and in your own database.
-          </span>
-          <input
-            type="file"
-            accept="application/pdf"
-            className="sr-only"
-            onChange={(e) => pick(e.target.files?.[0])}
-          />
-        </label>
-        <Button variant="outline" disabled={!file || busy !== ""} onClick={read}>
-          {busy === "reading" && <Loader2 className="size-4 animate-spin" />}
-          {busy === "reading" ? "Reading…" : "Read my CV"}
-        </Button>
-
+        <CvUpload answers={profile} onRead={setProfile} />
         <Field label="Where are you from?" hint="Shared hometowns make for warm openers.">
           <Input
             value={profile.hometown ?? ""}
@@ -145,8 +54,7 @@ export function OnboardingForm() {
         <div>
           <h2 className="text-lg font-semibold">What we picked up</h2>
           <p className="mt-1 text-sm text-muted">
-            {note ||
-              "Upload a CV and we'll fill this in, or type it yourself. Everything stays editable."}
+            Upload a CV and we&apos;ll fill this in, or type it yourself. Everything stays editable.
           </p>
         </div>
         <Field label="Your name">
@@ -179,9 +87,11 @@ export function OnboardingForm() {
           values={profile.skills}
           onChange={(skills) => set({ skills })}
         />
-        {error && <Notice ok={false}>{error}</Notice>}
-        <Button className="w-full" disabled={busy !== ""} onClick={save}>
-          {busy === "saving" && <Loader2 className="size-4 animate-spin" />}
+        {msg && !msg.ok && (
+          <Notice ok={false}>We couldn&apos;t save that ({msg.text}). Please try again.</Notice>
+        )}
+        <Button className="w-full" disabled={busy} onClick={save}>
+          {busy && <Loader2 className="size-4 animate-spin" />}
           Save and see who to write to
         </Button>
       </aside>

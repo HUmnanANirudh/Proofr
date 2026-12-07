@@ -1,56 +1,10 @@
-"use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ResumeSchema, type Resume } from "@coldmail/shared";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
-import { Chip, EmptyState, Notice } from "@/components/ui/page";
-import { api, jsonInit } from "@/lib/api";
-import { useAction } from "@/lib/use-action";
-
-const List = z.array(ResumeSchema);
-export const RESUMES_CHANGED = "resumes-changed";
+import type { Resume } from "@coldmail/shared";
+import { ResumeUpload } from "@/components/onboarding/resume-upload";
+import { ApiButton } from "@/components/shared/api-button";
+import { Chip, EmptyState } from "@/components/ui/page";
 
 /** Several named PDFs, one default. Files stay on this machine (D-025). */
-export function ResumeLibrary() {
-  const [list, setList] = useState<Resume[] | null>(null);
-  const [label, setLabel] = useState("");
-  const { busy, msg, setMsg, run } = useAction();
-  const input = useRef<HTMLInputElement>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setList(List.parse(await api("/profile/resumes")));
-    } catch (e) {
-      setList([]);
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-    window.addEventListener(RESUMES_CHANGED, load);
-    return () => window.removeEventListener(RESUMES_CHANGED, load);
-  }, [load]);
-
-  const upload = (file: File | undefined) =>
-    file &&
-    run(async () => {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("label", label.trim() || file.name.replace(/\.pdf$/i, ""));
-      await api("/profile/resumes", { method: "POST", body: form });
-      setLabel("");
-      if (input.current) input.current.value = "";
-      await load();
-    });
-  const makeDefault = (id: string) =>
-    run(async () =>
-      setList(List.parse(await api(`/profile/resumes/${id}/default`, jsonInit("PUT")))),
-    );
-  const remove = (id: string) =>
-    run(async () => setList(List.parse(await api(`/profile/resumes/${id}`, jsonInit("DELETE")))));
-
+export function ResumeLibrary({ resumes }: { resumes: Resume[] }) {
   return (
     <section className="mt-10 max-w-2xl space-y-4">
       <div>
@@ -60,53 +14,38 @@ export function ResumeLibrary() {
           says otherwise.
         </p>
       </div>
-      {list?.length === 0 && (
+      {resumes.length === 0 ? (
         <EmptyState title="No resumes yet">Reading your CV above adds it here too.</EmptyState>
-      )}
-      {list && list.length > 0 && (
+      ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-surface text-sm">
-          {list.map((r) => (
+          {resumes.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="min-w-0 flex-1 truncate font-medium">{r.label}</span>
               {r.isDefault ? (
                 <Chip tone="accent">Default</Chip>
               ) : (
-                <Button
+                <ApiButton
                   size="sm"
                   variant="outline"
-                  disabled={busy}
-                  onClick={() => makeDefault(r.id)}
+                  method="PUT"
+                  path={`/profile/resumes/${r.id}/default`}
                 >
                   Make default
-                </Button>
+                </ApiButton>
               )}
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => remove(r.id)}>
+              <ApiButton
+                size="sm"
+                variant="ghost"
+                method="DELETE"
+                path={`/profile/resumes/${r.id}`}
+              >
                 Delete
-              </Button>
+              </ApiButton>
             </li>
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          aria-label="Resume name"
-          placeholder="Name, e.g. Backend roles"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          className="w-64"
-        />
-        <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? "Working…" : "Upload a PDF"}
-        </Button>
-        <input
-          ref={input}
-          type="file"
-          accept="application/pdf"
-          className="sr-only"
-          onChange={(e) => upload(e.target.files?.[0])}
-        />
-      </div>
-      {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
+      <ResumeUpload />
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Stepper } from "@/components/stepper";
+import { Stepper } from "@/components/layout/stepper";
 
 export const dynamic = "force-dynamic";
 

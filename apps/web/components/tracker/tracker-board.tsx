@@ -2,20 +2,15 @@
 
 import { useState } from "react";
 import { BoardCardSchema, STATUSES, type BoardCard, type Status } from "@coldmail/shared";
-import { Chip, Notice } from "@/components/ui/page";
-import { Input, Select } from "@/components/ui/field";
+import { LABEL } from "@/components/tracker/labels";
+import { TrackerCard } from "@/components/tracker/tracker-card";
+import { Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-const LABEL: Record<Status, string> = {
-  drafted: "Drafted",
-  sent: "Sent",
-  replied: "Replied",
-  meeting: "Meeting",
-  closed: "Closed",
-  no_reply: "No reply",
-};
+const DONE: Status[] = ["closed", "no_reply"];
 
+/** Drag-and-drop columns. Cards update optimistically; notes save on blur, not per keystroke. */
 export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
   const [cards, setCards] = useState(initial);
   const [error, setError] = useState("");
@@ -36,7 +31,6 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
       setError(`We couldn't save that change (${(e as Error).message}). Please try again.`);
     }
   };
-  // Notes save on blur, so typing doesn't write an event per keystroke.
   const typeNote = (personId: number, note: string) =>
     setCards((cs) => cs.map((c) => (c.personId === personId ? { ...c, note } : c)));
 
@@ -63,8 +57,8 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
                 e.preventDefault();
                 setOver(null);
                 const id = Number(e.dataTransfer.getData("text/plain"));
-                const card = cards.find((c) => c.personId === id);
-                if (card && card.status !== key) void patch(id, { status: key });
+                if (cards.find((c) => c.personId === id)?.status !== key)
+                  void patch(id, { status: key });
               }}
               className={cn(
                 "min-h-40 space-y-3 rounded-xl bg-foreground/[0.04] p-3 transition-colors duration-150",
@@ -76,47 +70,14 @@ export function TrackerBoard({ initial }: { initial: BoardCard[] }) {
               </h2>
               {col.map((c) => {
                 const due = c.followUpAt?.slice(0, 10) ?? "";
-                const overdue = due !== "" && due < today && key !== "closed" && key !== "no_reply";
                 return (
-                  <article
+                  <TrackerCard
                     key={c.personId}
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData("text/plain", String(c.personId))}
-                    className="cursor-grab space-y-2 rounded-lg border border-border bg-surface p-3 text-sm active:cursor-grabbing"
-                  >
-                    <p className="font-medium">{c.name}</p>
-                    <p className="-mt-1.5 text-xs text-muted">{c.company}</p>
-                    <Select
-                      aria-label={`Status for ${c.name}`}
-                      className="h-8 w-full text-xs"
-                      value={c.status}
-                      onChange={(e) => patch(c.personId, { status: e.target.value as Status })}
-                    >
-                      {STATUSES.map((k) => (
-                        <option key={k} value={k}>
-                          {LABEL[k]}
-                        </option>
-                      ))}
-                    </Select>
-                    <Input
-                      aria-label={`Note for ${c.name}`}
-                      placeholder="Add a note"
-                      className="h-8 text-xs"
-                      value={c.note ?? ""}
-                      onChange={(e) => typeNote(c.personId, e.target.value)}
-                      onBlur={(e) => patch(c.personId, { note: e.target.value })}
-                    />
-                    <div className="flex items-center gap-2">
-                      <Input
-                        aria-label={`Follow up with ${c.name} on`}
-                        type="date"
-                        className="h-8 flex-1 text-xs"
-                        value={due}
-                        onChange={(e) => patch(c.personId, { followUpAt: e.target.value || null })}
-                      />
-                      {overdue && <Chip className="bg-danger-soft text-danger">Overdue</Chip>}
-                    </div>
-                  </article>
+                    card={c}
+                    overdue={due !== "" && due < today && !DONE.includes(key)}
+                    onPatch={(p) => patch(c.personId, p)}
+                    onType={(note) => typeNote(c.personId, note)}
+                  />
                 );
               })}
               {col.length === 0 && <p className="px-1 text-xs text-muted">Drag a card here</p>}

@@ -6,7 +6,6 @@ import {
   SendResultSchema,
   deliverability,
   renderMerge,
-  wordCount,
   type Draft,
   type MergeContext,
   type PersonListItem,
@@ -14,34 +13,28 @@ import {
   type Template,
   type Tone,
 } from "@coldmail/shared";
-import { Button } from "@/components/ui/button";
-import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { CheckPanel, Preview, TemplateBar } from "@/components/mail-tools";
-import { Chip, Notice } from "@/components/ui/page";
+import { DraftActions, type Busy } from "@/components/drafts/draft-actions";
+import { DraftFields } from "@/components/drafts/draft-fields";
+import { CheckPanel, Preview } from "@/components/drafts/mail-checks";
+import { PeopleList } from "@/components/drafts/people-list";
+import { TemplateBar } from "@/components/drafts/template-bar";
+import { Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
-const TONES: [Tone, string][] = [
-  ["warm", "Warm"],
-  ["direct", "Direct"],
-  ["brief", "Brief"],
-];
-const Key = ({ k }: { k: string }) => (
-  <kbd className="rounded border border-border bg-surface px-1.5 font-sans text-xs">{k}</kbd>
-);
-
-export function ReviewWorkspace({
+export function DraftsWorkspace({
   people,
   drafts: initial,
   templates: initialTemplates,
   myName,
   resumes,
+  footer,
 }: {
   people: PersonListItem[];
   drafts: Draft[];
   templates: Template[];
   myName: string;
   resumes: Resume[];
+  footer?: React.ReactNode;
 }) {
   const [drafts, setDrafts] = useState<Record<number, Draft>>(
     Object.fromEntries(initial.map((d) => [d.personId, d])),
@@ -51,7 +44,7 @@ export function ReviewWorkspace({
   const [templates, setTemplates] = useState(initialTemplates);
   const [dirty, setDirty] = useState(false);
   const [autosave, setAutosave] = useState("");
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState<Busy>("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const person = people.find((p) => p.id === activeId);
   const d = person ? drafts[person.id] : undefined;
@@ -116,7 +109,7 @@ export function ReviewWorkspace({
     setDrafts({ ...drafts, [person.id]: { ...d, ...patch } });
   };
   const put = (next: Draft) => setDrafts({ ...drafts, [person.id]: next });
-  const run = async (name: string, fn: () => Promise<string>) => {
+  const run = async (name: Exclude<Busy, "">, fn: () => Promise<string>) => {
     setBusy(name);
     setMsg(null);
     try {
@@ -188,30 +181,9 @@ export function ReviewWorkspace({
     },
   };
 
-  const n = wordCount(d.body);
-  const fine = n >= 80 && n <= 120;
   return (
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
-      <ul className="max-h-[70vh] divide-y divide-border overflow-y-auto rounded-xl border border-border bg-surface text-sm">
-        {people.map((p) => (
-          <li key={p.id}>
-            <button
-              onClick={() => select(p.id)}
-              aria-current={p.id === activeId}
-              className={cn(
-                "flex w-full flex-col px-4 py-3 text-left transition-colors hover:bg-foreground/5",
-                p.id === activeId && "bg-primary-soft",
-              )}
-            >
-              <span className="font-medium">{p.name}</span>
-              <span className="text-xs text-muted">
-                {p.company.name}
-                {drafts[p.id]?.edited && " · edited by you"}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <PeopleList people={people} drafts={drafts} activeId={activeId} onSelect={select} />
 
       <section className="space-y-5">
         <div>
@@ -221,62 +193,7 @@ export function ReviewWorkspace({
           </p>
         </div>
 
-        <div className="space-y-1.5">
-          <h3 className="text-sm font-semibold">What this email draws on</h3>
-          <ul className="flex flex-wrap gap-2">
-            {d.factsUsed.map((f) => (
-              <li key={f}>
-                <Chip>{f}</Chip>
-              </li>
-            ))}
-            {d.factsUsed.length === 0 && (
-              <li className="text-sm text-muted">
-                You have nothing in common on record yet, so this one stays general.
-              </li>
-            )}
-          </ul>
-        </div>
-
-        <Field label="Subject">
-          <Input value={d.subject} onChange={(e) => edit({ subject: e.target.value })} />
-        </Field>
-        <Field label="Message" hint={`${n} words. Short emails get answered: aim for 80 to 120.`}>
-          <Textarea
-            ref={bodyRef}
-            rows={12}
-            value={d.body}
-            onChange={(e) => edit({ body: e.target.value })}
-            className={cn(!fine && "border-warn/50")}
-          />
-        </Field>
-
-        <Field
-          label="Resume to attach"
-          hint={
-            resumes.length === 0
-              ? "Upload one on the About you page. Without it, nothing is attached."
-              : "Attachments on a first email raise spam risk. Choose none to offer it instead."
-          }
-        >
-          <Select
-            value={d.resumeId ?? ""}
-            onChange={(e) => edit({ resumeId: e.target.value || null })}
-            disabled={resumes.length === 0}
-          >
-            <option value="">
-              Default
-              {resumes.find((r) => r.isDefault)
-                ? ` (${resumes.find((r) => r.isDefault)!.label})`
-                : ""}
-            </option>
-            <option value="none">No attachment</option>
-            {resumes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <DraftFields draft={d} resumes={resumes} bodyRef={bodyRef} onEdit={edit} />
         <Preview {...filled} />
         <CheckPanel result={check} />
         <TemplateBar
@@ -285,45 +202,23 @@ export function ReviewWorkspace({
           current={{ subject: d.subject, body: d.body }}
           onUse={(t) => edit({ subject: t.subject, body: t.body })}
         />
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" disabled={busy !== ""} onClick={save}>
-            {busy === "save" ? "Saving…" : "Save changes"}
-          </Button>
-          <Select aria-label="Tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)}>
-            {TONES.map(([t, label]) => (
-              <option key={t} value={t}>
-                {label}
-              </option>
-            ))}
-          </Select>
-          <Button variant="outline" disabled={busy !== ""} onClick={rewrite}>
-            {busy === "rewrite" ? "Writing…" : "Rewrite"}
-          </Button>
-          <Button variant="outline" disabled={busy !== ""} onClick={() => scheduleNow([d.id])}>
-            {busy === "schedule" ? "Scheduling…" : "Schedule this"}
-          </Button>
-          <Button
-            variant="outline"
-            disabled={busy !== ""}
-            onClick={() => scheduleNow(Object.values(drafts).map((x) => x.id))}
-          >
-            Schedule all
-          </Button>
-          <Button className="ml-auto" disabled={busy !== ""} onClick={send}>
-            {busy === "send" ? "Sending…" : "Send me a test"}
-          </Button>
-        </div>
+        <DraftActions
+          busy={busy}
+          tone={tone}
+          onTone={setTone}
+          onSave={save}
+          onRewrite={rewrite}
+          onScheduleThis={() => scheduleNow([d.id])}
+          onScheduleAll={() => scheduleNow(Object.values(drafts).map((x) => x.id))}
+          onSend={send}
+        />
         {autosave && (
           <p className="text-xs text-muted" aria-live="polite">
             {autosave}
           </p>
         )}
         {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
-        <p className="text-xs text-muted">
-          Shortcuts: <Key k="J" /> <Key k="K" /> move between people · <Key k="E" /> edit the
-          message · <Key k="S" /> send a test
-        </p>
+        {footer}
       </section>
     </div>
   );

@@ -1,4 +1,4 @@
-import { TrackerBoard } from "@/components/tracker-board";
+import { TrackerBoard } from "@/components/tracker/tracker-board";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { getBoard } from "@/lib/clients";
 

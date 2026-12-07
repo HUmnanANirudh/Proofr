@@ -1,4 +1,5 @@
-import { ReviewWorkspace } from "@/components/review-workspace";
+import { DraftsWorkspace } from "@/components/drafts/drafts-workspace";
+import { ShortcutsHint } from "@/components/drafts/shortcuts-hint";
 import { EmptyState, PageHeader } from "@/components/ui/page";
 import { getDrafts, getPeople, getProfile, getResumes, getTemplates } from "@/lib/clients";
 
@@ -22,12 +23,13 @@ export default async function ReviewPage() {
           Pick a few people and we'll write a first draft for each of them.
         </EmptyState>
       ) : (
-        <ReviewWorkspace
+        <DraftsWorkspace
           people={withDrafts}
           drafts={drafts}
           templates={templates}
           myName={profile.name}
           resumes={resumes}
+          footer={<ShortcutsHint />}
         />
       )}
     </>

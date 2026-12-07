@@ -5,6 +5,7 @@ import {
   PersonDetailSchema,
   PersonListItemSchema,
   ExploreResultSchema,
+  ListDetailSchema,
   ListSchema,
   RankedPersonSchema,
   ResumeSchema,
@@ -17,6 +18,7 @@ import {
   type PersonDetail,
   type PersonListItem,
   type ExploreResult,
+  type ListDetail,
   type List,
   type RankedPerson,
   type Resume,
@@ -26,6 +28,7 @@ import {
   type UserProfile,
 } from "@coldmail/shared";
 import { z } from "zod";
+import { withParams, type Params } from "./search-params";
 import { forward } from "./services";
 
 async function call<T>(
@@ -34,11 +37,8 @@ async function call<T>(
   schema: z.ZodType<T>,
   init?: RequestInit,
 ): Promise<T> {
-  const res = await forward(
-    svc,
-    path.split("/").filter(Boolean),
-    new Request(`http://internal${path}`, init),
-  );
+  const url = new URL(path, "http://internal");
+  const res = await forward(svc, url.pathname.split("/").filter(Boolean), new Request(url, init));
   if (!res.ok) throw new Error(`${svc}${path} failed: ${res.status}`);
   return schema.parse(await res.json());
 }
@@ -86,6 +86,8 @@ export const getSettings = async (): Promise<Settings> =>
 export const getResumes = async (): Promise<Resume[]> =>
   z.array(ResumeSchema).parse(await call("profile", "/resumes", z.unknown()));
 
-export const getExplore = async (): Promise<ExploreResult> =>
-  ExploreResultSchema.parse(await call("match", "/explore", z.unknown()));
+export const getExplore = (params: Params): Promise<ExploreResult> =>
+  call("match", withParams("/explore", params), ExploreResultSchema);
+export const getList = (id: number): Promise<ListDetail> =>
+  call("match", `/lists/${id}`, ListDetailSchema);
 export const getLists = (): Promise<List[]> => call("match", "/lists", z.array(ListSchema));

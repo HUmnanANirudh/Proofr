@@ -9,7 +9,7 @@ export default async function ReviewPage() {
         Scraped founders and addresses wait here with their source. Approve what is right and it
         joins the main tables.
       </PageHeader>
-      <ReviewQueue initial={await pendingResults()} />
+      <ReviewQueue rows={await pendingResults()} />
     </>
   );
 }

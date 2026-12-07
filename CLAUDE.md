@@ -19,3 +19,7 @@ Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, and record 
 ## Style
 
 TypeScript strict, zod validation at every service boundary, small files, no dead code, clear empty, loading and error states in the UI.
+
+## Web app
+
+Server components by default; `"use client"` only on small interactive leaves, never on a page. Pages fetch their data on the server (`lib/clients.ts`) and keep filters, paging and the open item in the URL. Mutations are leaves: `ApiButton` for a plain call, or a small form that calls the API and then `router.refresh()`. Components live in a folder per feature (`components/people`, `drafts`, `schedule`, …); `shared/` and `ui/` are for what several features use.

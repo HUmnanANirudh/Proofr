@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import "./globals.css";
-import { SafeModeBanner } from "@/components/safe-mode-banner";
+import { SafeModeBanner } from "@/components/layout/safe-mode-banner";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
