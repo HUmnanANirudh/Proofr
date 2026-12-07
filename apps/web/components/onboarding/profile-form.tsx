@@ -7,9 +7,10 @@ import type { UserProfile } from "@proofr/shared";
 import { CvUpload } from "@/components/onboarding/cv-upload";
 import { ChipField } from "@/components/shared/chip-field";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/page";
 import { api, jsonInit } from "@/lib/api";
+import { CITIES, INTERESTS, ROLES, SECTORS } from "@/lib/profile-options";
 import { useAction } from "@/lib/use-action";
 
 export function ProfileForm({ initial }: { initial: UserProfile }) {
@@ -21,6 +22,7 @@ export function ProfileForm({ initial }: { initial: UserProfile }) {
     run(async () => {
       await api("/profile/profile", jsonInit("PUT", profile));
       router.push("/people");
+      router.refresh(); // the steps unlock once a profile is saved
     });
 
   return (
@@ -28,24 +30,35 @@ export function ProfileForm({ initial }: { initial: UserProfile }) {
       <section className="space-y-6">
         <CvUpload answers={profile} onRead={setProfile} />
         <Field label="Where are you from?" hint="Shared hometowns make for warm openers.">
-          <Input
+          <Select
             value={profile.hometown ?? ""}
             onChange={(e) => set({ hometown: e.target.value })}
-          />
+            className="w-full"
+          >
+            <option value="">Choose a city</option>
+            {[...new Set([profile.hometown, ...CITIES])]
+              .filter((c): c is string => !!c)
+              .map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+          </Select>
         </Field>
         <ChipField
           label="What are you into?"
           values={profile.interests}
+          options={INTERESTS}
           onChange={(interests) => set({ interests })}
         />
         <ChipField
           label="What kind of role do you want?"
           values={profile.targetRoles}
+          options={ROLES}
           onChange={(targetRoles) => set({ targetRoles })}
         />
         <ChipField
           label="Which sectors excite you?"
           values={profile.sectors}
+          options={SECTORS}
           onChange={(sectors) => set({ sectors })}
         />
       </section>
@@ -54,8 +67,8 @@ export function ProfileForm({ initial }: { initial: UserProfile }) {
         <div>
           <h2 className="text-lg font-semibold">What we picked up</h2>
           <p className="mt-1 text-sm text-muted">
-            Upload a CV and we&apos;ll fill this in, or type it yourself. In a list, press Enter to
-            add an item.
+            Upload a CV and we&apos;ll fill this in, or type it yourself. Press Enter to add an
+            item.
           </p>
         </div>
         <Field label="Your name">

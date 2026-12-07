@@ -1,0 +1,18 @@
+# One container runs the web app, the scraper (localhost only) and the scheduled-send worker.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      SERVICES_MODE: inprocess
+      STORAGE_DIR: /data/storage
+      SCRAPER_SVC_URL: http://127.0.0.1:4005
+      SAFE_MODE: ${SAFE_MODE:-true}
+    volumes:
+      - proofr_data:/data # resumes live here; back it up
+    restart: unless-stopped
+
+volumes:
+  proofr_data:

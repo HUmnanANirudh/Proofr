@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Stepper } from "@/components/layout/stepper";
 import { Wordmark } from "@/components/layout/wordmark";
+import { getProfile } from "@/lib/clients";
 
 export const dynamic = "force-dynamic";
 
@@ -9,23 +10,31 @@ const BROWSE = [
   ["/lists", "Lists"],
 ] as const;
 
-export default function FlowLayout({ children }: { children: React.ReactNode }) {
+export default async function FlowLayout({ children }: { children: React.ReactNode }) {
+  const ready = (await getProfile()).name.trim() !== "";
   return (
     <>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-3 px-4 py-4 md:px-8">
           <Wordmark />
-          <Stepper />
+          <Stepper ready={ready} />
           <nav aria-label="Browse" className="ml-auto flex gap-6 text-sm text-muted">
-            {BROWSE.map(([href, label]) => (
-              <Link
-                key={href}
-                href={href}
-                className="transition-colors transition-colors hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
+            {BROWSE.map(([href, label]) =>
+              ready ? (
+                <Link key={href} href={href} className="transition-colors hover:text-foreground">
+                  {label}
+                </Link>
+              ) : (
+                <span
+                  key={href}
+                  title="Save your profile first"
+                  aria-disabled="true"
+                  className="cursor-not-allowed text-muted/50"
+                >
+                  {label}
+                </span>
+              ),
+            )}
           </nav>
         </div>
       </header>

@@ -1,14 +1,14 @@
 import { DraftsWorkspace } from "@/components/drafts/drafts-workspace";
 import { ShortcutsHint } from "@/components/drafts/shortcuts-hint";
 import { EmptyState, PageHeader } from "@/components/ui/page";
-import { getDrafts, getPeople, getProfile, getResumes, getTemplates } from "@/lib/clients";
+import { getDrafts, getPeople, getResumes, getTemplates, requireProfile } from "@/lib/clients";
 
 export default async function ReviewPage() {
   const [people, drafts, templates, profile, resumes] = await Promise.all([
     getPeople(),
     getDrafts(),
     getTemplates(),
-    getProfile(),
+    requireProfile(),
     getResumes(),
   ]);
   const withDrafts = people.filter((p) => drafts.some((d) => d.personId === p.id));

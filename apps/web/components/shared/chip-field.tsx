@@ -3,18 +3,21 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Chip } from "@/components/ui/page";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 
 export function ChipField({
   label,
   values,
   onChange,
   hint,
+  options,
 }: {
   label: string;
   values: string[];
   onChange: (v: string[]) => void;
   hint?: string;
+  /** With options, the field is a dropdown of choices instead of free text. */
+  options?: string[];
 }) {
   const [draft, setDraft] = useState("");
   const add = () => {
@@ -25,17 +28,32 @@ export function ChipField({
   return (
     <div className="space-y-2">
       <Field label={label} hint={hint}>
-        <Input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              add();
-            }
-          }}
-          onBlur={add}
-        />
+        {options ? (
+          <Select
+            value=""
+            onChange={(e) => e.target.value && onChange([...values, e.target.value])}
+            className="w-full"
+          >
+            <option value="">Choose to add…</option>
+            {options
+              .filter((o) => !values.includes(o))
+              .map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+          </Select>
+        ) : (
+          <Input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                add();
+              }
+            }}
+            onBlur={add}
+          />
+        )}
       </Field>
       {values.length > 0 && (
         <ul className="flex flex-wrap gap-2">

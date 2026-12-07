@@ -46,6 +46,17 @@ export function CvUpload({
       return "We read your CV with simple rules, so some things may be missing. Please fill in the gaps.";
     });
 
+  const keep = () =>
+    run(async () => {
+      const form = new FormData();
+      form.append("file", file!);
+      form.append("label", file!.name.replace(/\.pdf$/i, ""));
+      await api("/profile/resumes", { method: "POST", body: form });
+      setFile(null);
+      router.refresh();
+      return "Added to your resumes.";
+    });
+
   return (
     <div className="space-y-3">
       <label
@@ -70,10 +81,15 @@ export function CvUpload({
           onChange={(e) => pick(e.target.files?.[0])}
         />
       </label>
-      <Button variant="outline" disabled={!file || busy} onClick={read}>
-        {busy && <Loader2 className="size-4 animate-spin" />}
-        {busy ? "Reading…" : "Read my CV"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={!file || busy} onClick={read}>
+          {busy && <Loader2 className="size-4 animate-spin" />}
+          {busy ? "Working…" : "Read my CV"}
+        </Button>
+        <Button variant="outline" disabled={!file || busy} onClick={keep}>
+          Only add to my resumes
+        </Button>
+      </div>
       {(problem || msg) && (
         <Notice ok={!problem && !!msg?.ok}>
           {problem ||

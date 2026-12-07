@@ -56,6 +56,10 @@ cd services/scraper-svc && uv run scraper serve   # optional: the admin panel's 
 | `MAIL_TRANSPORT` | `ethereal` (fake inbox, default) or `gmail` with `GMAIL_USER` and `GMAIL_APP_PASSWORD` |
 | `SERVICES_MODE` | `inprocess` (one deploy) or `remote` (each service on its own port) |
 
+## Deploy
+
+Docker, one container for everything: see [`DEPLOY.md`](DEPLOY.md).
+
 ## Check it
 
 ```bash

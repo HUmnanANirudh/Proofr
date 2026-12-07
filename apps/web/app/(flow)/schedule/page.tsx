@@ -2,9 +2,10 @@ import { QueueList } from "@/components/schedule/queue-list";
 import { SendDueButton } from "@/components/schedule/send-due-button";
 import { SettingsForm } from "@/components/schedule/settings-form";
 import { PageHeader } from "@/components/ui/page";
-import { getJobs, getSettings } from "@/lib/clients";
+import { getJobs, getSettings, requireProfile } from "@/lib/clients";
 
 export default async function SchedulePage() {
+  await requireProfile();
   const [jobs, settings] = await Promise.all([getJobs(), getSettings()]);
   return (
     <>
@@ -18,7 +19,7 @@ export default async function SchedulePage() {
           </div>
           <QueueList jobs={jobs} timezone={settings.timezone} />
           <p className="text-xs text-muted">
-            Run <code>pnpm dispatch:watch</code> to send due emails automatically every 30 seconds.
+            Due emails are sent automatically, checked every 30 seconds.
           </p>
         </section>
       </div>

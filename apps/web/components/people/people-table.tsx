@@ -49,7 +49,7 @@ export function PeopleTable({ rows, params }: { rows: RankedPerson[]; params: Pa
                 </p>
               </td>
               <td className="px-4 py-3 align-top">
-                <ul className="flex max-w-xs flex-wrap gap-1.5">
+                <ul className="flex min-w-64 max-w-xs flex-wrap gap-1.5">
                   {p.reasons.map((r) => (
                     <li key={r.kind}>
                       <Chip tone="accent">{r.label}</Chip>

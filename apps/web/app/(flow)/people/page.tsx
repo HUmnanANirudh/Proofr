@@ -6,7 +6,7 @@ import { PersonDrawer } from "@/components/people/person-drawer";
 import { SelectionProvider } from "@/components/shared/selection";
 import { UrlSelect } from "@/components/shared/url-filters";
 import { EmptyState, PageHeader } from "@/components/ui/page";
-import { getRanked } from "@/lib/clients";
+import { getRanked, requireProfile } from "@/lib/clients";
 import { flatParams, withParams, type SearchParams } from "@/lib/search-params";
 
 const FILTERS = [
@@ -17,6 +17,7 @@ const FILTERS = [
 const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort();
 
 export default async function PeoplePage({ searchParams }: { searchParams: SearchParams }) {
+  await requireProfile();
   const params = await flatParams(searchParams);
   const everyone = await getRanked();
   const rows = everyone.filter((p) =>

@@ -26,9 +26,6 @@ export function Hero() {
         <div className="relative flex justify-center">
           <Envelope />
         </div>
-        <p className="relative mt-8 text-center text-sm text-muted">
-          An example letter. The names are sample data.
-        </p>
       </div>
     </section>
   );

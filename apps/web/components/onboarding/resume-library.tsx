@@ -1,5 +1,4 @@
 import type { Resume } from "@proofr/shared";
-import { ResumeUpload } from "@/components/onboarding/resume-upload";
 import { ApiButton } from "@/components/shared/api-button";
 import { Chip, EmptyState } from "@/components/ui/page";
 
@@ -7,15 +6,11 @@ import { Chip, EmptyState } from "@/components/ui/page";
 export function ResumeLibrary({ resumes }: { resumes: Resume[] }) {
   return (
     <section className="mt-10 max-w-2xl space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold">Your resumes</h2>
-        <p className="text-sm text-muted">
-          Keep a version per kind of role. The default is attached to your emails unless a draft
-          says otherwise.
-        </p>
-      </div>
+      <h2 className="text-lg font-semibold">Your resumes</h2>
       {resumes.length === 0 ? (
-        <EmptyState title="No resumes yet">Reading your CV above adds it here too.</EmptyState>
+        <EmptyState title="No resumes yet">
+          Choose a PDF above and it will be added here.
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-border rounded-lg bg-surface text-sm">
           {resumes.map((r) => (
@@ -45,7 +40,6 @@ export function ResumeLibrary({ resumes }: { resumes: Resume[] }) {
           ))}
         </ul>
       )}
-      <ResumeUpload />
     </section>
   );
 }

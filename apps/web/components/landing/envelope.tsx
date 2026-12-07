@@ -49,11 +49,6 @@ export function Envelope() {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <p className="absolute bottom-[12%] right-[9%] -rotate-3 rounded border-2 border-accent px-3 py-1.5 text-center text-xs font-semibold leading-tight text-accent-text">
-          Safe mode
-          <br />
-          comes to you first
-        </p>
       </div>
     </div>
   );

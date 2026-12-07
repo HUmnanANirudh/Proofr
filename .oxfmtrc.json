@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["pnpm-lock.yaml", "data/**", "**/drizzle/**", "**/*.md", ".neon", "fly.toml"]
+  "ignorePatterns": ["pnpm-lock.yaml", "data/**", "**/drizzle/**", "**/*.md", ".neon"]
 }

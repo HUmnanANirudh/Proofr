@@ -45,11 +45,11 @@ export function TrackerCard({
         onChange={(e) => onType(e.target.value)}
         onBlur={(e) => onPatch({ note: e.target.value })}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           aria-label={`Follow up with ${card.name} on`}
           type="date"
-          className="h-8 flex-1 text-xs"
+          className="h-8 w-full text-xs"
           value={card.followUpAt?.slice(0, 10) ?? ""}
           onChange={(e) => onPatch({ followUpAt: e.target.value || null })}
         />

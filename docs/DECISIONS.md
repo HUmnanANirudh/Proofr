@@ -40,8 +40,12 @@ One line per decision: what, and why. **Open** items have a default the code alr
 
 - **D-037 No LLM (supersedes D-012):** drafts are deterministic templates and the CV is read by rules; users edit both. No keys, no cost, no latency, and nothing leaves the machine. A 0.5B in-browser model was tested and failed (786 MB, invented facts, ignored length); a local Ollama model would work but adds a daemon and a multi-GB download for a modest gain over the template.
 
+## Deployment
+
+- **D-038 Docker, one container:** the web app, the scraper (localhost only) and the send worker run in one image because the scraper must share a machine with the app and resumes need a persistent volume. Fly.io was tried and dropped; its generated config is removed. The user pages have no login, so the container must sit behind an access gate (`DEPLOY.md`).
+
 ## Open
 
 - **D-013 Test-send transport:** default Ethereal; a Gmail app password to yourself for the demo video.
 - **D-015 / D-016 Curated database size and selection:** default about 100 startups and 150 founders, India HQ, active, early stage; today the data is "YC India, active" plus 15 Wikipedia companies.
-- **D-017 Deployment:** see the deployment brainstorm in the conversation; the app is local-first because of port 25 and local file storage.
+- **D-017 Deployment (decided, D-038):** one Docker image run with `docker compose`; see `DEPLOY.md`.

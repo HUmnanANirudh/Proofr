@@ -1,8 +1,9 @@
 import { TrackerBoard } from "@/components/tracker/tracker-board";
 import { EmptyState, PageHeader } from "@/components/ui/page";
-import { getBoard } from "@/lib/clients";
+import { getBoard, requireProfile } from "@/lib/clients";
 
 export default async function TrackerPage() {
+  await requireProfile();
   const cards = await getBoard();
   return (
     <>

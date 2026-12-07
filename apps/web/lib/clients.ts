@@ -27,6 +27,7 @@ import {
   type Template,
   type UserProfile,
 } from "@proofr/shared";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { withParams, type Params } from "./search-params";
 import { forward } from "./services";
@@ -91,3 +92,10 @@ export const getExplore = (params: Params): Promise<ExploreResult> =>
 export const getList = (id: number): Promise<ListDetail> =>
   call("match", `/lists/${id}`, ListDetailSchema);
 export const getLists = (): Promise<List[]> => call("match", "/lists", z.array(ListSchema));
+
+/** The steps after About you need a saved profile; without one the visitor goes back to fill it in. */
+export async function requireProfile() {
+  const profile = await getProfile();
+  if (!profile.name.trim()) redirect("/onboarding");
+  return profile;
+}
